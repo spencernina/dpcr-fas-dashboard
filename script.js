@@ -38,6 +38,30 @@ function isLost(stage) {
     return value === "lost";
 }
 
+// ========================================
+// DATE HELPERS
+// ========================================
+
+function getDateInfo(dateValue) {
+    if (!dateValue) {
+        return null;
+    }
+
+    const date = new Date(dateValue);
+
+    if (isNaN(date.getTime())) {
+        return null;
+    }
+
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const quarter = "Q" + Math.ceil(month / 3);
+
+    return {
+        year: year,
+        quarter: quarter
+    };
+}
 
 // ========================================
 // NUMBER FORMATTING
