@@ -11,7 +11,7 @@ function isOpen(stage) {
         "universe",
         "above the funnel",
         "enter the funnel",
-        "mid-funnel",
+        "mid funnel",
         "best few - upside",
         "best few - forecastable"
     ].includes(value);
