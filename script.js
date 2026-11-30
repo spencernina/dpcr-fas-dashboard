@@ -34,3 +34,15 @@ function calculateEnabledRevenue(opportunities) {
             return total + Number(row.["Amount (converted)"] || 0);
         }, 0);
 }
+// ========================================
+// OPEN PIPELINE REVENUE
+// ========================================
+
+// Adds Amount (converted) for all open opportunities
+function calculateOpenPipeline(opportunities) {
+    return opportunities
+        .filter(row => isOpen(row["Opportunity Stage"]))
+        .reduce((total, row) => {
+            return total + Number(row["Amount (converted)"] || 0);
+        }, 0);
+}
