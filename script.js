@@ -208,6 +208,3 @@ document.getElementById("win-rate").textContent =
 
 // Start loading the data
 loadOpportunityData();
-    // Calculate WIN%
-    return (wins / totalClosed) * 100;
-}
