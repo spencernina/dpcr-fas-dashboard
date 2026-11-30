@@ -58,3 +58,31 @@ function calculateWeightedRevenue(opportunities) {
             return total + Number(row["Expected Revenue (converted)"] || 0);
         }, 0);
 }
+// ========================================
+// WIN PERCENTAGE
+// ========================================
+
+// Calculates win rate using only completed opportunities
+function calculateWinRate(opportunities) {
+
+    // Count opportunities that were won
+    const wins = opportunities.filter(row =>
+        isWon(row["Opportunity Stage"])
+    ).length;
+
+    // Count opportunities that were lost
+    const losses = opportunities.filter(row =>
+        isLost(row["Opportunity Stage"])
+    ).length;
+
+    // Total completed opportunities
+    const totalClosed = wins + losses;
+
+    // Prevent division by zero
+    if (totalClosed === 0) {
+        return 0;
+    }
+
+    // Calculate WIN%
+    return (wins / totalClosed) * 100;
+}
