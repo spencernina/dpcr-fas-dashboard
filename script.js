@@ -310,6 +310,9 @@ function populateDemoYearFilter(opportunities) {
         return;
     }
 
+    yearFilter.innerHTML =
+        '<option value="all">All Years</option>';
+
     const years = [
         ...new Set(
             opportunities
