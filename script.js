@@ -29,7 +29,7 @@ function isLost(stage) {
 // Adds the Amount for all won opportunities
 function calculateEnabledRevenue(opportunities) {
     return opportunities
-        .filter(row => isWon(row.["Opportunity Stage"]))
+        .filter(row => isWon(row["Opportunity Stage"]))
         .reduce((total, row) => {
             return total + parseNumber(row["Amount (converted)"]);
         }, 0);
