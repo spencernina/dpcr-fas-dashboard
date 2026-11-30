@@ -22,3 +22,15 @@ function isLost(stage) {
 
     return value === "lost";
 }
+// ========================================
+// ENABLED REVENUE
+// ========================================
+
+// Adds the Amount for all won opportunities
+function calculateEnabledRevenue(opportunities) {
+    return opportunities
+        .filter(row => isWon(row.Stage))
+        .reduce((total, row) => {
+            return total + Number(row.Amount || 0);
+        }, 0);
+}
