@@ -82,7 +82,112 @@ function calculateWinRate(opportunities) {
     if (totalClosed === 0) {
         return 0;
     }
+// ========================================
+// LOAD SALESFORCE OPPORTUNITY DATA
+// ========================================
 
+// Reads a CSV row while correctly handling commas inside quoted fields
+function parseCSVLine(line) {
+    const values = [];
+    let currentValue = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        const character = line[i];
+
+        if (character === '"') {
+            if (insideQuotes && line[i + 1] === '"') {
+                currentValue += '"';
+                i++;
+            } else {
+                insideQuotes = !insideQuotes;
+            }
+        } else if (character === "," && !insideQuotes) {
+            values.push(currentValue);
+            currentValue = "";
+        } else {
+            currentValue += character;
+        }
+    }
+
+    values.push(currentValue);
+
+    return values;
+}
+
+
+// Converts the CSV text into JavaScript objects
+function parseCSV(csvText) {
+
+    const lines = csvText
+        .split(/\r?\n/)
+        .filter(line => line.trim() !== "");
+
+    const headers = parseCSVLine(lines[0]).map(header => header.trim());
+
+    return lines.slice(1).map(line => {
+
+        const values = parseCSVLine(line);
+
+        const row = {};
+
+        headers.forEach((header, index) => {
+            row[header] = values[index] ? values[index].trim() : "";
+        });
+
+        return row;
+    });
+}
+
+
+// Loads the Salesforce CSV and calculates the KPIs
+async function loadOpportunityData() {
+
+    try {
+
+        const response = await fetch("data/opportunities.csv");
+
+        if (!response.ok) {
+            throw new Error("Could not load opportunities.csv");
+        }
+
+        const csvText = await response.text();
+
+        const opportunities = parseCSV(csvText);
+
+        const enabledRevenue =
+            calculateEnabledRevenue(opportunities);
+
+        const openPipeline =
+            calculateOpenPipeline(opportunities);
+
+        const weightedRevenue =
+            calculateWeightedRevenue(opportunities);
+
+        const winRate =
+            calculateWinRate(opportunities);
+
+
+        console.log("Opportunities loaded:", opportunities.length);
+
+        console.log("Enabled Revenue:", enabledRevenue);
+
+        console.log("Open Pipeline Revenue:", openPipeline);
+
+        console.log("Weighted Revenue:", weightedRevenue);
+
+        console.log("WIN%:", winRate);
+
+    } catch (error) {
+
+        console.error("Dashboard data error:", error);
+
+    }
+}
+
+
+// Start loading the data
+loadOpportunityData();
     // Calculate WIN%
     return (wins / totalClosed) * 100;
 }
