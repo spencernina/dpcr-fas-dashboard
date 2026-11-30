@@ -139,6 +139,14 @@ function parseCSV(csvText) {
     });
 }
 
+// Formats numbers as US currency
+function formatCurrency(value) {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+    }).format(value);
+}
 
 // Loads the Salesforce CSV and calculates the KPIs
 async function loadOpportunityData() {
@@ -167,6 +175,18 @@ async function loadOpportunityData() {
         const winRate =
             calculateWinRate(opportunities);
 
+// Display the KPI results on the dashboard
+document.getElementById("enabled-revenue").textContent =
+    formatCurrency(enabledRevenue);
+
+document.getElementById("open-pipeline").textContent =
+    formatCurrency(openPipeline);
+
+document.getElementById("weighted-revenue").textContent =
+    formatCurrency(weightedRevenue);
+
+document.getElementById("win-rate").textContent =
+    winRate.toFixed(1) + "%";
 
         console.log("Opportunities loaded:", opportunities.length);
 
