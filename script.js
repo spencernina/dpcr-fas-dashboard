@@ -438,3 +438,13 @@ if (
 
 // Start the dashboard
 loadOpportunityData();
+
+// Refresh the dashboard when Demo Year changes
+const demoYearFilter =
+    document.getElementById("demo-year-filter");
+
+if (demoYearFilter) {
+    demoYearFilter.addEventListener("change", () => {
+        loadOpportunityData();
+    });
+}
