@@ -3,11 +3,22 @@
 // ========================================
 // OPPORTUNITY CALCULATIONS
 // ========================================
-
-// Determines whether an opportunity counts as a win
-function isWon(stage) {
+// Determines whether an opportunity is still open pipeline
+function isOpen(stage) {
     const value = String(stage || "").trim().toLowerCase();
 
-    return value === "closed won" ||
-           value === "order partially won";
+    return [
+        "universe",
+        "above the funnel",
+        "enter the funnel",
+        "mid-funnel",
+        "best few - upside",
+        "best few - forecastable"
+    ].includes(value);
+}
+// Determines whether an opportunity was lost
+function isLost(stage) {
+    const value = String(stage || "").trim().toLowerCase();
+
+    return value === "lost";
 }
