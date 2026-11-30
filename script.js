@@ -31,7 +31,7 @@ function calculateEnabledRevenue(opportunities) {
     return opportunities
         .filter(row => isWon(row.["Opportunity Stage"]))
         .reduce((total, row) => {
-            return total + Number(row.["Amount (converted)"] || 0);
+            return total + parseNumber(row["Amount (converted)"]);
         }, 0);
 }
 // ========================================
@@ -43,7 +43,7 @@ function calculateOpenPipeline(opportunities) {
     return opportunities
         .filter(row => isOpen(row["Opportunity Stage"]))
         .reduce((total, row) => {
-            return total + Number(row["Amount (converted)"] || 0);
+            return total + parseNumber(row["Amount (converted)"]);
         }, 0);
 }
 // ========================================
@@ -55,7 +55,7 @@ function calculateWeightedRevenue(opportunities) {
     return opportunities
         .filter(row => isOpen(row["Opportunity Stage"]))
         .reduce((total, row) => {
-            return total + Number(row["Expected Revenue (converted)"] || 0);
+            return total + parseNumber(row["Expected Revenue (converted)"]);
         }, 0);
 }
 // ========================================
