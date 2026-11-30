@@ -1,0 +1,275 @@
+/* ========================================
+   dPCR FAS DASHBOARD STYLES
+   ======================================== */
+
+:root {
+    --qiagen-blue: #005f86;
+    --qiagen-dark-blue: #003b5c;
+    --qiagen-light-blue: #e8f4f8;
+    --accent-green: #66b245;
+    --background: #f4f7f9;
+    --card-background: #ffffff;
+    --text-dark: #1f2933;
+    --text-muted: #637381;
+    --border: #d8e1e7;
+    --shadow: 0 4px 14px rgba(0, 59, 92, 0.10);
+}
+
+
+/* ========================================
+   PAGE
+   ======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--text-dark);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ========================================
+   DASHBOARD CONTAINER
+   ======================================== */
+
+.dashboard {
+    width: min(1200px, 94%);
+    margin: 0 auto;
+    padding: 32px 0 48px;
+}
+
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.dashboard-header {
+    margin-bottom: 28px;
+    padding: 30px;
+    border-radius: 16px;
+    background:
+        linear-gradient(
+            135deg,
+            var(--qiagen-dark-blue),
+            var(--qiagen-blue)
+        );
+    color: white;
+    box-shadow: var(--shadow);
+}
+
+.dashboard-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.1;
+}
+
+.dashboard-header h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 500;
+    color: #dff2f9;
+}
+
+.dashboard-tagline {
+    margin: 0;
+    font-size: 1rem;
+    color: white;
+}
+
+
+/* ========================================
+   SECTION HEADINGS
+   ======================================== */
+
+.section-title {
+    margin: 0 0 16px;
+    color: var(--qiagen-dark-blue);
+    font-size: 1.45rem;
+}
+
+
+/* ========================================
+   KPI GRID
+   ======================================== */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+
+/* ========================================
+   KPI CARDS
+   ======================================== */
+
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 150px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-background);
+    box-shadow: var(--shadow);
+}
+
+.kpi-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 5px;
+    background: var(--qiagen-blue);
+    content: "";
+}
+
+.kpi-card h3 {
+    margin: 8px 0 20px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.kpi-value {
+    margin: 0;
+    color: var(--qiagen-dark-blue);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.kpi-card:nth-child(2)::before {
+    background: #1883a8;
+}
+
+.kpi-card:nth-child(3)::before {
+    background: #47a5c5;
+}
+
+.kpi-card:nth-child(4)::before {
+    background: var(--accent-green);
+}
+
+
+/* ========================================
+   FILTER PANEL
+   This will be used in the next step.
+   ======================================== */
+
+.filter-panel {
+    margin-bottom: 28px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-background);
+    box-shadow: var(--shadow);
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.filter-group label {
+    color: var(--qiagen-dark-blue);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.filter-group select,
+.filter-group input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-dark);
+    font: inherit;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+    outline: 3px solid rgba(0, 95, 134, 0.18);
+    border-color: var(--qiagen-blue);
+}
+
+.filter-actions {
+    display: flex;
+    align-items: flex-end;
+}
+
+.reset-button {
+    min-height: 42px;
+    width: 100%;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--qiagen-blue);
+    color: white;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.reset-button:hover {
+    background: var(--qiagen-dark-blue);
+}
+
+.reset-button:focus {
+    outline: 3px solid rgba(0, 95, 134, 0.25);
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   STATUS TEXT
+   ======================================== */
+
+.dashboard-status {
+    margin: 14px 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+
+/* ========================================
+   MOBILE LAYOUT
+   ======================================== */
+
+@media (max-width: 600px) {
+    .dashboard {
+        width: 92%;
+        padding-top: 18px;
+    }
+
+    .dashboard-header {
+        padding: 22px;
+        border-radius: 12px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-card {
+        min-height: 125px;
+    }
+}
