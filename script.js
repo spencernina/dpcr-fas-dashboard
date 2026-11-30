@@ -307,11 +307,14 @@ function populateDemoYearFilter(opportunities) {
         document.getElementById("demo-year-filter");
 
     if (!yearFilter) {
-        return;
-    }
+    return;
+}
 
-    yearFilter.innerHTML =
-        '<option value="all">All Years</option>';
+// Remember the year currently selected
+const selectedYear = yearFilter.value;
+
+yearFilter.innerHTML =
+    '<option value="all">All Years</option>';
 
     const years = [
         ...new Set(
@@ -328,8 +331,15 @@ function populateDemoYearFilter(opportunities) {
         option.textContent = year;
         yearFilter.appendChild(option);
     });
+// Restore the selected year after rebuilding the dropdown
+if (
+    selectedYear !== "all" &&
+    years.includes(Number(selectedYear))
+) {
+    yearFilter.value = selectedYear;
 }
-async function loadOpportunityData() {
+
+    async function loadOpportunityData() {
     try {
         const response = await fetch(
             "./data/opportunities.csv",
