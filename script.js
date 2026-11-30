@@ -302,7 +302,30 @@ function displayKPIs(results) {
 // ========================================
 // LOAD SALESFORCE DATA
 // ========================================
+function populateDemoYearFilter(opportunities) {
+    const yearFilter =
+        document.getElementById("demo-year-filter");
 
+    if (!yearFilter) {
+        return;
+    }
+
+    const years = [
+        ...new Set(
+            opportunities
+                .map(row => getDateInfo(row["Created Date"]))
+                .filter(dateInfo => dateInfo !== null)
+                .map(dateInfo => dateInfo.year)
+        )
+    ].sort((a, b) => a - b);
+
+    years.forEach(year => {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearFilter.appendChild(option);
+    });
+}
 async function loadOpportunityData() {
     try {
         const response = await fetch(
@@ -320,6 +343,7 @@ async function loadOpportunityData() {
 
         const csvText = await response.text();
         const opportunities = parseCSV(csvText);
+        populateDemoYearFilter(opportunities);
 
         if (opportunities.length === 0) {
             throw new Error(
