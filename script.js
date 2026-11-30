@@ -371,18 +371,36 @@ async function loadOpportunityData() {
             );
         }
 
+        const demoYearFilter =
+    document.getElementById("demo-year-filter");
+
+let filteredOpportunities = opportunities;
+
+if (
+    demoYearFilter &&
+    demoYearFilter.value !== "all"
+) {
+    filteredOpportunities = opportunities.filter(row => {
+        const dateInfo =
+            getDateInfo(row["Created Date"]);
+
+        return dateInfo &&
+            String(dateInfo.year) ===
+            demoYearFilter.value;
+    });
+}
         const results = {
             enabledRevenue:
-                calculateEnabledRevenue(opportunities),
+                calculateEnabledRevenue(filteredOpportunities),
 
             openPipeline:
-                calculateOpenPipeline(opportunities),
+                calculateOpenPipeline(filteredOpportunities),
 
             weightedRevenue:
-                calculateWeightedRevenue(opportunities),
+                calculateWeightedRevenue(filteredOpportunities),
 
             winRate:
-                calculateWinRate(opportunities)
+                calculateWinRate(filteredOpportunities)
         };
 
         displayKPIs(results);
