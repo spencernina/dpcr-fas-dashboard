@@ -1,9 +1,22 @@
-// dPCR FAS Dashboard
-// KPI calculations will go here
 // ========================================
-// OPPORTUNITY CALCULATIONS
+// dPCR FAS DASHBOARD
 // ========================================
-// Determines whether an opportunity is still open pipeline
+
+
+// ========================================
+// OPPORTUNITY STAGE RULES
+// ========================================
+
+// Order and Order Partially Won both count as wins
+function isWon(stage) {
+    const value = String(stage || "").trim().toLowerCase();
+
+    return value === "order" ||
+           value === "order partially won";
+}
+
+
+// These stages count as open pipeline
 function isOpen(stage) {
     const value = String(stage || "").trim().toLowerCase();
 
@@ -16,130 +29,43 @@ function isOpen(stage) {
         "best few - forecastable"
     ].includes(value);
 }
-// Determines whether an opportunity was lost
+
+
+// Lost opportunities count as closed losses
 function isLost(stage) {
     const value = String(stage || "").trim().toLowerCase();
 
     return value === "lost";
 }
-// ========================================
-// ENABLED REVENUE
-// ========================================
 
-// Adds the Amount for all won opportunities
-function calculateEnabledRevenue(opportunities) {
-    return opportunities
-        .filter(row => isWon(row["Opportunity Stage"]))
-        .reduce((total, row) => {
-            return total + parseNumber(row["Amount (converted)"]);
-        }, 0);
-}
+
 // ========================================
-// OPEN PIPELINE REVENUE
+// NUMBER FORMATTING
 // ========================================
 
-// Adds Amount (converted) for all open opportunities
-function calculateOpenPipeline(opportunities) {
-    return opportunities
-        .filter(row => isOpen(row["Opportunity Stage"]))
-        .reduce((total, row) => {
-            return total + parseNumber(row["Amount (converted)"]);
-        }, 0);
-}
-// ========================================
-// WEIGHTED REVENUE
-// ========================================
-
-// Adds Expected Revenue (converted) for all open opportunities
-function calculateWeightedRevenue(opportunities) {
-    return opportunities
-        .filter(row => isOpen(row["Opportunity Stage"]))
-        .reduce((total, row) => {
-            return total + parseNumber(row["Expected Revenue (converted)"]);
-        }, 0);
-}
-// ========================================
-// WIN PERCENTAGE
-// ========================================
-
-// Calculates win rate using only completed opportunities
-function calculateWinRate(opportunities) {
-
-    // Count opportunities that were won
-    const wins = opportunities.filter(row =>
-        isWon(row["Opportunity Stage"])
-    ).length;
-
-    // Count opportunities that were lost
-    const losses = opportunities.filter(row =>
-        isLost(row["Opportunity Stage"])
-    ).length;
-
-    // Total completed opportunities
-    const totalClosed = wins + losses;
-
-    // Prevent division by zero
-    if (totalClosed === 0) {
+// Converts Salesforce currency text into a number
+function parseNumber(value) {
+    if (value === null || value === undefined || value === "") {
         return 0;
     }
-// ========================================
-// LOAD SALESFORCE OPPORTUNITY DATA
-// ========================================
 
-// Reads a CSV row while correctly handling commas inside quoted fields
-function parseCSVLine(line) {
-    const values = [];
-    let currentValue = "";
-    let insideQuotes = false;
+    const originalValue = String(value).trim();
+    const isNegative =
+        originalValue.startsWith("(") &&
+        originalValue.endsWith(")");
 
-    for (let i = 0; i < line.length; i++) {
-        const character = line[i];
+    const cleanedValue = originalValue.replace(/[$,\s()]/g, "");
+    const number = Number(cleanedValue);
 
-        if (character === '"') {
-            if (insideQuotes && line[i + 1] === '"') {
-                currentValue += '"';
-                i++;
-            } else {
-                insideQuotes = !insideQuotes;
-            }
-        } else if (character === "," && !insideQuotes) {
-            values.push(currentValue);
-            currentValue = "";
-        } else {
-            currentValue += character;
-        }
+    if (!Number.isFinite(number)) {
+        return 0;
     }
 
-    values.push(currentValue);
-
-    return values;
+    return isNegative ? -number : number;
 }
 
 
-// Converts the CSV text into JavaScript objects
-function parseCSV(csvText) {
-
-    const lines = csvText
-        .split(/\r?\n/)
-        .filter(line => line.trim() !== "");
-
-    const headers = parseCSVLine(lines[0]).map(header => header.trim());
-
-    return lines.slice(1).map(line => {
-
-        const values = parseCSVLine(line);
-
-        const row = {};
-
-        headers.forEach((header, index) => {
-            row[header] = values[index] ? values[index].trim() : "";
-        });
-
-        return row;
-    });
-}
-
-// Formats numbers as US currency
+// Formats a number as US dollars
 function formatCurrency(value) {
     return new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -148,63 +74,301 @@ function formatCurrency(value) {
     }).format(value);
 }
 
-// Loads the Salesforce CSV and calculates the KPIs
+
+// ========================================
+// KPI CALCULATIONS
+// ========================================
+
+// Enabled Revenue:
+// Amount (converted) for Order and Order Partially Won
+function calculateEnabledRevenue(opportunities) {
+    return opportunities
+        .filter(row => isWon(row["Opportunity Stage"]))
+        .reduce((total, row) => {
+            return total +
+                parseNumber(row["Amount (converted)"]);
+        }, 0);
+}
+
+
+// Open Pipeline:
+// Amount (converted) for open funnel stages
+function calculateOpenPipeline(opportunities) {
+    return opportunities
+        .filter(row => isOpen(row["Opportunity Stage"]))
+        .reduce((total, row) => {
+            return total +
+                parseNumber(row["Amount (converted)"]);
+        }, 0);
+}
+
+
+// Weighted Revenue:
+// Expected Revenue (converted) for open funnel stages
+function calculateWeightedRevenue(opportunities) {
+    return opportunities
+        .filter(row => isOpen(row["Opportunity Stage"]))
+        .reduce((total, row) => {
+            return total +
+                parseNumber(
+                    row["Expected Revenue (converted)"]
+                );
+        }, 0);
+}
+
+
+// WIN%:
+// Wins divided by wins plus losses
+function calculateWinRate(opportunities) {
+    const wins = opportunities.filter(row =>
+        isWon(row["Opportunity Stage"])
+    ).length;
+
+    const losses = opportunities.filter(row =>
+        isLost(row["Opportunity Stage"])
+    ).length;
+
+    const totalClosed = wins + losses;
+
+    if (totalClosed === 0) {
+        return 0;
+    }
+
+    return (wins / totalClosed) * 100;
+}
+
+
+// ========================================
+// CSV PARSER
+// ========================================
+
+// Converts CSV text into rows and columns.
+// Handles quoted commas, quotation marks, and line breaks.
+function parseCSVRows(csvText) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < csvText.length; i++) {
+        const character = csvText[i];
+        const nextCharacter = csvText[i + 1];
+
+        if (character === '"') {
+            if (insideQuotes && nextCharacter === '"') {
+                value += '"';
+                i++;
+            } else {
+                insideQuotes = !insideQuotes;
+            }
+        } else if (character === "," && !insideQuotes) {
+            row.push(value);
+            value = "";
+        } else if (
+            (character === "\n" || character === "\r") &&
+            !insideQuotes
+        ) {
+            if (
+                character === "\r" &&
+                nextCharacter === "\n"
+            ) {
+                i++;
+            }
+
+            row.push(value);
+            value = "";
+
+            if (row.some(cell => cell.trim() !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+        } else {
+            value += character;
+        }
+    }
+
+    row.push(value);
+
+    if (row.some(cell => cell.trim() !== "")) {
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+
+// Converts CSV rows into JavaScript objects
+function parseCSV(csvText) {
+    const rows = parseCSVRows(csvText);
+
+    if (rows.length === 0) {
+        return [];
+    }
+
+    const headers = rows[0].map((header, index) => {
+        let cleanedHeader = header.trim();
+
+        // Removes a hidden character sometimes added by Excel
+        if (index === 0) {
+            cleanedHeader =
+                cleanedHeader.replace(/^\uFEFF/, "");
+        }
+
+        return cleanedHeader;
+    });
+
+    return rows.slice(1).map(values => {
+        const opportunity = {};
+
+        headers.forEach((header, index) => {
+            opportunity[header] =
+                values[index] !== undefined
+                    ? values[index].trim()
+                    : "";
+        });
+
+        return opportunity;
+    });
+}
+
+
+// ========================================
+// DISPLAY RESULTS
+// ========================================
+
+function displayKPIs(results) {
+    const enabledRevenueElement =
+        document.getElementById("enabled-revenue");
+
+    const openPipelineElement =
+        document.getElementById("open-pipeline");
+
+    const weightedRevenueElement =
+        document.getElementById("weighted-revenue");
+
+    const winRateElement =
+        document.getElementById("win-rate");
+
+    if (
+        !enabledRevenueElement ||
+        !openPipelineElement ||
+        !weightedRevenueElement ||
+        !winRateElement
+    ) {
+        throw new Error(
+            "One or more KPI elements are missing from index.html."
+        );
+    }
+
+    enabledRevenueElement.textContent =
+        formatCurrency(results.enabledRevenue);
+
+    openPipelineElement.textContent =
+        formatCurrency(results.openPipeline);
+
+    weightedRevenueElement.textContent =
+        formatCurrency(results.weightedRevenue);
+
+    winRateElement.textContent =
+        results.winRate.toFixed(1) + "%";
+}
+
+
+// ========================================
+// LOAD SALESFORCE DATA
+// ========================================
+
 async function loadOpportunityData() {
-
     try {
-
-        const response = await fetch("data/opportunities.csv");
+        const response = await fetch(
+            "./data/opportunities.csv",
+            { cache: "no-store" }
+        );
 
         if (!response.ok) {
-            throw new Error("Could not load opportunities.csv");
+            throw new Error(
+                "Could not load opportunities.csv. " +
+                "HTTP status: " +
+                response.status
+            );
         }
 
         const csvText = await response.text();
-
         const opportunities = parseCSV(csvText);
 
-        const enabledRevenue =
-            calculateEnabledRevenue(opportunities);
+        if (opportunities.length === 0) {
+            throw new Error(
+                "The opportunity CSV contains no data rows."
+            );
+        }
 
-        const openPipeline =
-            calculateOpenPipeline(opportunities);
+        const requiredColumns = [
+            "Opportunity Stage",
+            "Amount (converted)",
+            "Expected Revenue (converted)"
+        ];
 
-        const weightedRevenue =
-            calculateWeightedRevenue(opportunities);
+        const missingColumns = requiredColumns.filter(column =>
+            !Object.prototype.hasOwnProperty.call(
+                opportunities[0],
+                column
+            )
+        );
 
-        const winRate =
-            calculateWinRate(opportunities);
+        if (missingColumns.length > 0) {
+            throw new Error(
+                "Missing CSV columns: " +
+                missingColumns.join(", ")
+            );
+        }
 
-// Display the KPI results on the dashboard
-document.getElementById("enabled-revenue").textContent =
-    formatCurrency(enabledRevenue);
+        const results = {
+            enabledRevenue:
+                calculateEnabledRevenue(opportunities),
 
-document.getElementById("open-pipeline").textContent =
-    formatCurrency(openPipeline);
+            openPipeline:
+                calculateOpenPipeline(opportunities),
 
-document.getElementById("weighted-revenue").textContent =
-    formatCurrency(weightedRevenue);
+            weightedRevenue:
+                calculateWeightedRevenue(opportunities),
 
-document.getElementById("win-rate").textContent =
-    winRate.toFixed(1) + "%";
+            winRate:
+                calculateWinRate(opportunities)
+        };
 
-        console.log("Opportunities loaded:", opportunities.length);
+        displayKPIs(results);
 
-        console.log("Enabled Revenue:", enabledRevenue);
+        console.log(
+            "Opportunities loaded:",
+            opportunities.length
+        );
 
-        console.log("Open Pipeline Revenue:", openPipeline);
-
-        console.log("Weighted Revenue:", weightedRevenue);
-
-        console.log("WIN%:", winRate);
+        console.log("Dashboard results:", results);
 
     } catch (error) {
-
         console.error("Dashboard data error:", error);
 
+        const errorMessage =
+            "Data error. Check the browser Console.";
+
+        const elementIds = [
+            "enabled-revenue",
+            "open-pipeline",
+            "weighted-revenue",
+            "win-rate"
+        ];
+
+        elementIds.forEach(id => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = errorMessage;
+            }
+        });
     }
 }
 
 
-// Start loading the data
+// Start the dashboard
 loadOpportunityData();
