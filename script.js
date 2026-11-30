@@ -46,3 +46,15 @@ function calculateOpenPipeline(opportunities) {
             return total + Number(row["Amount (converted)"] || 0);
         }, 0);
 }
+// ========================================
+// WEIGHTED REVENUE
+// ========================================
+
+// Adds Expected Revenue (converted) for all open opportunities
+function calculateWeightedRevenue(opportunities) {
+    return opportunities
+        .filter(row => isOpen(row["Opportunity Stage"]))
+        .reduce((total, row) => {
+            return total + Number(row["Expected Revenue (converted)"] || 0);
+        }, 0);
+}
