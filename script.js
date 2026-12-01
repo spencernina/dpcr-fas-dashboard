@@ -844,17 +844,20 @@ function populateDemoYearFilter(opportunities) {
 function getFilteredOpportunities() {
 
     const yearFilter =
-        document.getElementById(
-            "demo-year-filter"
-        );
+        document.getElementById("demo-year-filter");
+
+    const quarterFilter =
+        document.getElementById("demo-quarter-filter");
 
     const typeFilter =
-        document.getElementById(
-            "opportunity-type-filter"
-        );
+        document.getElementById("opportunity-type-filter");
 
     const selectedYear = yearFilter
         ? yearFilter.value
+        : "all";
+
+    const selectedQuarter = quarterFilter
+        ? quarterFilter.value
         : "all";
 
     const selectedType = typeFilter
@@ -867,11 +870,19 @@ function getFilteredOpportunities() {
             selectedYear === "all" ||
             String(row._dateInfo.year) === selectedYear;
 
+        const matchesQuarter =
+            selectedQuarter === "all" ||
+            row._dateInfo.quarter === selectedQuarter;
+
         const matchesType =
             selectedType === "all" ||
             getOpportunityType(row) === selectedType;
 
-        return matchesYear && matchesType;
+        return (
+            matchesYear &&
+            matchesQuarter &&
+            matchesType
+        );
     });
 }
 
@@ -1160,6 +1171,15 @@ function initializeDashboard() {
         );
     }
 
+    const demoQuarterFilter =
+    document.getElementById("demo-quarter-filter");
+
+if (demoQuarterFilter) {
+    demoQuarterFilter.addEventListener(
+        "change",
+        refreshDashboard
+    );
+}
     loadOpportunityData();
 }
 
