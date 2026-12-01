@@ -2,7 +2,6 @@
 // dPCR FAS DASHBOARD
 // ========================================
 
-// Stores processed dPCR FAS opportunities
 let allOpportunities = [];
 
 // ========================================
@@ -64,7 +63,7 @@ function isFoundationFAS(name) {
 }
 
 // ========================================
-// INSTRUMENT CLASSIFICATION
+// QIACUITY INSTRUMENTS
 // ========================================
 
 const qiacuityInstruments = new Set([
@@ -103,10 +102,11 @@ function isValidOpportunityType(row) {
 }
 
 // ========================================
-// DNC FILTER
+// DNC EXCLUSION
 // ========================================
 
-// Case-sensitive: only uppercase DNC is excluded
+// Case-sensitive.
+// Only uppercase DNC is excluded.
 
 function isDNC(subject) {
     return String(subject || "")
@@ -116,6 +116,9 @@ function isDNC(subject) {
 // ========================================
 // EXCLUDED OPPORTUNITY REASONS
 // ========================================
+
+// Matches Power BI exclusion rules.
+// Case-sensitive comparison.
 
 const excludedReasons = new Set([
     "Business Closure",
@@ -184,12 +187,10 @@ function getDateInfo(dateValue) {
     let month;
     let day;
 
-    // MM/DD/YYYY
     const usMatch = value.match(
         /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s|$)/
     );
 
-    // YYYY-MM-DD
     const isoMatch = value.match(
         /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]|$)/
     );
@@ -420,13 +421,18 @@ function prepareActivities(rows) {
     return rows
         .filter(row => {
 
-            // Exclude Service and unsupported types
+            // Exclude Service opportunities
             if (!isValidOpportunityType(row)) {
                 return false;
             }
 
             // Exclude uppercase DNC activities
             if (isDNC(row["Subject"])) {
+                return false;
+            }
+
+            // Exclude specified opportunity reasons
+            if (isExcludedReason(row["Reason"])) {
                 return false;
             }
 
@@ -471,7 +477,7 @@ function prepareActivities(rows) {
 }
 
 // ========================================
-// GROUP ACTIVITIES BY OPPORTUNITY
+// GROUP BY OPPORTUNITY ID
 // ========================================
 
 function groupByOpportunity(activities) {
@@ -521,9 +527,10 @@ function selectMostRecent(activities) {
                 return current;
             }
 
-            // Same-day activities:
-            // use Activity ID as a stable tie-breaker.
-            // This does not imply chronological order.
+            // Stable tie-breaker for same-day
+            // activities. Activity ID does not
+            // establish chronological order.
+
             if (currentDate === latestDate) {
 
                 const currentID = String(
@@ -549,21 +556,6 @@ function selectMostRecent(activities) {
 // ========================================
 // OPPORTUNITY ATTRIBUTION
 // ========================================
-
-// Returns the activity credited to the
-// requested dashboard team.
-//
-// Instrument opportunities:
-// QIAcuity -> dPCR priority
-// Other instruments -> Foundation priority
-//
-// Consumables:
-// Each participating team receives credit.
-//
-// Missing Instrument Type:
-// Do not automatically classify as Foundation.
-// Use the most recent activity if the
-// instrument cannot be identified.
 
 function selectActivityForTeam(
     activities,
@@ -595,6 +587,9 @@ function selectActivityForTeam(
     // ====================================
     // CONSUMABLE OPPORTUNITIES
     // ====================================
+
+    // Each participating team receives
+    // credit once per opportunity.
 
     if (opportunityType === "consumable") {
 
@@ -636,7 +631,9 @@ function selectActivityForTeam(
                 ? dpcrActivities
                 : foundationActivities;
 
-        // Priority team has activities
+        // Priority team receives credit
+        // when that team participated.
+
         if (priorityActivities.length > 0) {
 
             if (targetTeam !== priorityTeam) {
@@ -648,9 +645,10 @@ function selectActivityForTeam(
             );
         }
 
-        // Priority team has no activities.
-        // Credit the team that actually
-        // supported the opportunity.
+        // If priority team did not
+        // participate, credit the team
+        // that actually provided support.
+
         const fallbackTeam =
             priorityTeam === "dpcr"
                 ? "foundation"
@@ -668,12 +666,11 @@ function selectActivityForTeam(
     }
 
     // ====================================
-    // INSTRUMENT TYPE MISSING
+    // MISSING INSTRUMENT TYPE
     // ====================================
 
-    // With no instrument classification,
-    // use the most recent activity.
-    // Do not automatically favor Foundation.
+    // Use the most recent activity.
+    // Do not automatically assign Foundation.
 
     if (latestActivity._team !== targetTeam) {
         return null;
@@ -830,7 +827,6 @@ function populateDemoYearFilter(opportunities) {
         yearFilter.appendChild(option);
     });
 
-    // Preserve selection if still available
     const availableValues = [
         ...yearFilter.options
     ].map(option => option.value);
@@ -842,16 +838,20 @@ function populateDemoYearFilter(opportunities) {
 }
 
 // ========================================
-// FILTER OPPORTUNITIES
+// COMBINED DASHBOARD FILTERS
 // ========================================
 
 function getFilteredOpportunities() {
 
     const yearFilter =
-        document.getElementById("demo-year-filter");
+        document.getElementById(
+            "demo-year-filter"
+        );
 
     const typeFilter =
-        document.getElementById("opportunity-type-filter");
+        document.getElementById(
+            "opportunity-type-filter"
+        );
 
     const selectedYear = yearFilter
         ? yearFilter.value
@@ -874,6 +874,7 @@ function getFilteredOpportunities() {
         return matchesYear && matchesType;
     });
 }
+
 // ========================================
 // DISPLAY KPI RESULTS
 // ========================================
@@ -1010,7 +1011,7 @@ async function loadOpportunityData() {
         }
 
         // ====================================
-        // VALIDATE CSV COLUMNS
+        // VALIDATE REQUIRED COLUMNS
         // ====================================
 
         const requiredColumns = [
@@ -1022,6 +1023,7 @@ async function loadOpportunityData() {
             "Instrument Type",
             "Opportunity Type",
             "Opportunity Stage",
+            "Reason",
             "Amount (converted)",
             "Expected Revenue (converted)"
         ];
@@ -1044,7 +1046,7 @@ async function loadOpportunityData() {
         }
 
         // ====================================
-        // PREPARE ALL FAS ACTIVITIES
+        // PREPARE VALID ACTIVITIES
         // ====================================
 
         const validActivities =
@@ -1127,7 +1129,7 @@ async function loadOpportunityData() {
 }
 
 // ========================================
-// FILTER EVENT
+// INITIALIZE DASHBOARD
 // ========================================
 
 function initializeDashboard() {
@@ -1146,18 +1148,24 @@ function initializeDashboard() {
     }
 
     const opportunityTypeFilter =
-    document.getElementById("opportunity-type-filter");
+        document.getElementById(
+            "opportunity-type-filter"
+        );
 
-if (opportunityTypeFilter) {
+    if (opportunityTypeFilter) {
 
-    opportunityTypeFilter.addEventListener(
-        "change",
-        refreshDashboard
-    );
-}
-    
+        opportunityTypeFilter.addEventListener(
+            "change",
+            refreshDashboard
+        );
+    }
+
     loadOpportunityData();
 }
+
+// ========================================
+// START DASHBOARD
+// ========================================
 
 if (document.readyState === "loading") {
 
@@ -1169,5 +1177,4 @@ if (document.readyState === "loading") {
 } else {
 
     initializeDashboard();
-
 }
