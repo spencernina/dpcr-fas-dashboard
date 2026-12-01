@@ -645,10 +645,14 @@ function refreshClosedSection() {
 function getFilteredOpenOpportunities() {
     const selectedYear = getSelectValue("open-year-filter");
     const selectedQuarter = getSelectValue("open-quarter-filter");
+    const selectedType = getSelectValue("opportunity-type-filter");
 
+    // Open pipeline ignores Demo Year/Quarter:
+    // every open opportunity counts, regardless of
+    // when the FAS supported it.
     return allOpportunities.filter(row =>
         isOpen(row["Opportunity Stage"]) &&
-        matchesSharedFilters(row) &&
+        (selectedType === "all" || getOpportunityType(row) === selectedType) &&
         matchesPeriod(row._commercialDateInfo, selectedYear, selectedQuarter)
     );
 }
@@ -869,8 +873,8 @@ function addChangeListener(id, handler) {
 
 function initializeDashboard() {
     // Shared filters refresh both sections
-    addChangeListener("demo-year-filter", refreshDashboard);
-    addChangeListener("demo-quarter-filter", refreshDashboard);
+    addChangeListener("demo-year-filter", refreshClosedSection);
+    addChangeListener("demo-quarter-filter", refreshClosedSection);
     addChangeListener("opportunity-type-filter", refreshDashboard);
 
     // Closed filters refresh the Closed section only
