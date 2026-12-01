@@ -114,6 +114,23 @@ function isDNC(subject) {
 }
 
 // ========================================
+// EXCLUDED OPPORTUNITY REASONS
+// ========================================
+
+const excludedReasons = new Set([
+    "Business Closure",
+    "Business Closure or Contact Lost",
+    "Lost or No Funding",
+    "Rejected - no funding"
+]);
+
+function isExcludedReason(reason) {
+    return excludedReasons.has(
+        String(reason || "").trim()
+    );
+}
+
+// ========================================
 // OPPORTUNITY STAGES
 // ========================================
 
