@@ -238,7 +238,7 @@ function parseNumber(value) {
 
     const cleanedValue =
         originalValue.replace(
-            /[$,\s()]/g,
+            /USD|[$,\s()]/g,
             ""
         );
 
