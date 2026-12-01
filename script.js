@@ -831,28 +831,32 @@ function populateDemoYearFilter(opportunities) {
 function getFilteredOpportunities() {
 
     const yearFilter =
-        document.getElementById(
-            "demo-year-filter"
-        );
+        document.getElementById("demo-year-filter");
 
-    if (
-        !yearFilter ||
-        yearFilter.value === "all"
-    ) {
-        return allOpportunities;
-    }
+    const typeFilter =
+        document.getElementById("opportunity-type-filter");
 
-    const selectedYear =
-        Number(yearFilter.value);
+    const selectedYear = yearFilter
+        ? yearFilter.value
+        : "all";
+
+    const selectedType = typeFilter
+        ? typeFilter.value
+        : "all";
 
     return allOpportunities.filter(row => {
 
-        return (
-            row._dateInfo.year === selectedYear
-        );
+        const matchesYear =
+            selectedYear === "all" ||
+            String(row._dateInfo.year) === selectedYear;
+
+        const matchesType =
+            selectedType === "all" ||
+            getOpportunityType(row) === selectedType;
+
+        return matchesYear && matchesType;
     });
 }
-
 // ========================================
 // DISPLAY KPI RESULTS
 // ========================================
@@ -1124,6 +1128,17 @@ function initializeDashboard() {
         );
     }
 
+    const opportunityTypeFilter =
+    document.getElementById("opportunity-type-filter");
+
+if (opportunityTypeFilter) {
+
+    opportunityTypeFilter.addEventListener(
+        "change",
+        refreshDashboard
+    );
+}
+    
     loadOpportunityData();
 }
 
