@@ -558,10 +558,21 @@ function matchesPeriod(dateInfo, selectedYear, selectedQuarter) {
     return matchesYear && matchesQuarter;
 }
 
-function matchesOpportunityType(row) {
+// Shared filters: Opportunity Type + Demo Year/Quarter.
+// Demo date = Created Date of the credited FAS activity.
+function matchesSharedFilters(row) {
     const selectedType = getSelectValue("opportunity-type-filter");
 
-    return selectedType === "all" || getOpportunityType(row) === selectedType;
+    const matchesType =
+        selectedType === "all" || getOpportunityType(row) === selectedType;
+
+    const matchesDemo = matchesPeriod(
+        row._demoDateInfo,
+        getSelectValue("demo-year-filter"),
+        getSelectValue("demo-quarter-filter")
+    );
+
+    return matchesType && matchesDemo;
 }
 
 // ========================================
@@ -578,7 +589,7 @@ function getFilteredClosedOpportunities() {
 
     return allOpportunities.filter(row =>
         isClosed(row["Opportunity Stage"]) &&
-        matchesOpportunityType(row) &&
+        matchesSharedFilters(row) &&
         matchesPeriod(row._commercialDateInfo, selectedYear, selectedQuarter)
     );
 }
@@ -637,7 +648,7 @@ function getFilteredOpenOpportunities() {
 
     return allOpportunities.filter(row =>
         isOpen(row["Opportunity Stage"]) &&
-        matchesOpportunityType(row) &&
+        matchesSharedFilters(row) &&
         matchesPeriod(row._commercialDateInfo, selectedYear, selectedQuarter)
     );
 }
@@ -690,10 +701,11 @@ function refreshDashboard() {
 // YEAR DROPDOWNS
 // ========================================
 
-// Builds a year dropdown from the opportunities in
-// that section only, preserving the current selection.
+// Builds a year dropdown from the given opportunities,
+// using the supplied date field, and keeps the current
+// selection if it still exists.
 
-function populateYearFilter(filterId, opportunities) {
+function populateYearFilter(filterId, opportunities, dateField) {
     const yearFilter = document.getElementById(filterId);
 
     if (!yearFilter) {
@@ -705,8 +717,8 @@ function populateYearFilter(filterId, opportunities) {
     const years = [
         ...new Set(
             opportunities
-                .map(row => row._commercialDateInfo)
-                .filter(dateInfo => dateInfo !== null)
+                .map(row => row[dateField])
+                .filter(dateInfo => dateInfo !== null && dateInfo !== undefined)
                 .map(dateInfo => dateInfo.year)
         )
     ].sort((a, b) => a - b);
@@ -802,14 +814,26 @@ async function loadOpportunityData() {
         console.log("Opportunities without a commercial reporting date:", missingCommercialDates);
 
         // ---- POPULATE YEAR DROPDOWNS ----
+
+        // Demo Year: credited activity Created Date
         populateYearFilter(
-            "closed-year-filter",
-            allOpportunities.filter(row => isClosed(row["Opportunity Stage"]))
+            "demo-year-filter",
+            allOpportunities,
+            "_demoDateInfo"
         );
 
+        // Close Year: Won/Lost Date (closed only)
+        populateYearFilter(
+            "closed-year-filter",
+            allOpportunities.filter(row => isClosed(row["Opportunity Stage"])),
+            "_commercialDateInfo"
+        );
+
+        // Expected Close Year: Close Date (open only)
         populateYearFilter(
             "open-year-filter",
-            allOpportunities.filter(row => isOpen(row["Opportunity Stage"]))
+            allOpportunities.filter(row => isOpen(row["Opportunity Stage"])),
+            "_commercialDateInfo"
         );
 
         // ---- DISPLAY ----
@@ -844,6 +868,11 @@ function addChangeListener(id, handler) {
 }
 
 function initializeDashboard() {
+    // Shared filters refresh both sections
+    addChangeListener("demo-year-filter", refreshDashboard);
+    addChangeListener("demo-quarter-filter", refreshDashboard);
+    addChangeListener("opportunity-type-filter", refreshDashboard);
+
     // Closed filters refresh the Closed section only
     addChangeListener("closed-year-filter", refreshClosedSection);
     addChangeListener("closed-quarter-filter", refreshClosedSection);
@@ -851,9 +880,6 @@ function initializeDashboard() {
     // Open filters refresh the Open section only
     addChangeListener("open-year-filter", refreshOpenSection);
     addChangeListener("open-quarter-filter", refreshOpenSection);
-
-    // Shared filter refreshes both
-    addChangeListener("opportunity-type-filter", refreshDashboard);
 
     loadOpportunityData();
 }
