@@ -12,15 +12,20 @@
 
 <body>
 
+    <!-- DASHBOARD HEADER -->
+
     <h1>dPCR Field Applications</h1>
 
     <h2>Performance & Impact Dashboard</h2>
 
     <p>Enable Customers | Create Opportunities | Drive Growth</p>
 
+
     <!-- DASHBOARD FILTERS -->
 
     <div class="dashboard-filters">
+
+        <!-- DEMO YEAR -->
 
         <div>
             <label for="demo-year-filter">
@@ -31,6 +36,26 @@
                 <option value="all">All Years</option>
             </select>
         </div>
+
+
+        <!-- DEMO QUARTER -->
+
+        <div>
+            <label for="demo-quarter-filter">
+                Demo Quarter
+            </label>
+
+            <select id="demo-quarter-filter">
+                <option value="all">All Quarters</option>
+                <option value="Q1">Q1</option>
+                <option value="Q2">Q2</option>
+                <option value="Q3">Q3</option>
+                <option value="Q4">Q4</option>
+            </select>
+        </div>
+
+
+        <!-- OPPORTUNITY TYPE -->
 
         <div>
             <label for="opportunity-type-filter">
@@ -46,31 +71,48 @@
 
     </div>
 
+
     <!-- COMMERCIAL IMPACT -->
 
     <h2>Commercial Impact</h2>
+
+
+    <!-- ENABLED REVENUE -->
 
     <div>
         <h3>Enabled Revenue</h3>
         <p id="enabled-revenue">Loading...</p>
     </div>
 
+
+    <!-- OPEN PIPELINE -->
+
     <div>
         <h3>Open Pipeline</h3>
         <p id="open-pipeline">Loading...</p>
     </div>
+
+
+    <!-- WEIGHTED REVENUE -->
 
     <div>
         <h3>Weighted Revenue</h3>
         <p id="weighted-revenue">Loading...</p>
     </div>
 
+
+    <!-- WIN RATE -->
+
     <div>
         <h3>WIN%</h3>
         <p id="win-rate">Loading...</p>
     </div>
 
+
+    <!-- DASHBOARD JAVASCRIPT -->
+
     <script src="script.js"></script>
 
 </body>
+
 </html>
