@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>dPCR Field Applications Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,35 +18,58 @@
 
     <p>Enable Customers | Create Opportunities | Drive Growth</p>
 
-<div>
-    <label for="demo-year-filter">Demo Year</label>
+    <!-- DASHBOARD FILTERS -->
 
-    <select id="demo-year-filter">
-        <option value="all">All Years</option>
-    </select>
-</div>
-    
+    <div class="dashboard-filters">
+
+        <div>
+            <label for="demo-year-filter">
+                Demo Year
+            </label>
+
+            <select id="demo-year-filter">
+                <option value="all">All Years</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="opportunity-type-filter">
+                Opportunity Type
+            </label>
+
+            <select id="opportunity-type-filter">
+                <option value="all">All Opportunities</option>
+                <option value="instrument">Instrument</option>
+                <option value="consumable">Consumable</option>
+            </select>
+        </div>
+
+    </div>
+
+    <!-- COMMERCIAL IMPACT -->
+
     <h2>Commercial Impact</h2>
 
-<div>
-    <h3>Enabled Revenue</h3>
-    <p id="enabled-revenue">Loading...</p>
-</div>
+    <div>
+        <h3>Enabled Revenue</h3>
+        <p id="enabled-revenue">Loading...</p>
+    </div>
 
-<div>
-    <h3>Open Pipeline</h3>
-    <p id="open-pipeline">Loading...</p>
-</div>
+    <div>
+        <h3>Open Pipeline</h3>
+        <p id="open-pipeline">Loading...</p>
+    </div>
 
-<div>
-    <h3>Weighted Revenue</h3>
-    <p id="weighted-revenue">Loading...</p>
-</div>
+    <div>
+        <h3>Weighted Revenue</h3>
+        <p id="weighted-revenue">Loading...</p>
+    </div>
 
-<div>
-    <h3>WIN%</h3>
-    <p id="win-rate">Loading...</p>
-</div>
+    <div>
+        <h3>WIN%</h3>
+        <p id="win-rate">Loading...</p>
+    </div>
+
     <script src="script.js"></script>
 
 </body>
