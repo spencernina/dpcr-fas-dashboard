@@ -2,15 +2,48 @@
 // dPCR FAS DASHBOARD
 // ========================================
 
-// Stores the opportunity data after the CSV loads
+// Stores dPCR FAS opportunities after CSV loads
 let allOpportunities = [];
+
+
+// ========================================
+// dPCR FAS TEAM DEFINITION
+// ========================================
+
+const dpcrFASTeam = [
+    "Yotam Blech-Hermoni",
+    "Zacharia Belgacem",
+    "Daniel Yu",
+    "Julia Adams",
+    "Michael Bushe",
+    "Nicole Rubin Romero"
+];
+
+// Standardize names for comparison
+function normalizeFASName(name) {
+    return String(name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[-–—]/g, " ")
+        .replace(/\s+/g, " ");
+}
+
+// Determines whether Assigned belongs to dPCR FAS
+function isDpcrFAS(assigned) {
+    const normalizedAssigned =
+        normalizeFASName(assigned);
+
+    return dpcrFASTeam.some(name =>
+        normalizeFASName(name) === normalizedAssigned
+    );
+}
 
 
 // ========================================
 // OPPORTUNITY STAGE RULES
 // ========================================
 
-// Order and Order Partially Won both count as wins
+// Both Order and Order Partially Won count as wins
 function isWon(stage) {
     const value = String(stage || "")
         .trim()
@@ -22,8 +55,7 @@ function isWon(stage) {
     );
 }
 
-
-// These stages count as open pipeline
+// Open funnel stages
 function isOpen(stage) {
     const value = String(stage || "")
         .trim()
@@ -39,8 +71,7 @@ function isOpen(stage) {
     ].includes(value);
 }
 
-
-// Lost opportunities count as closed losses
+// Lost opportunities
 function isLost(stage) {
     const value = String(stage || "")
         .trim()
@@ -54,38 +85,59 @@ function isLost(stage) {
 // DATE HELPERS
 // ========================================
 
-// Reads dates such as 11/23/2026
-function parseDashboardDate(dateValue) {
+// Reads Salesforce dates and derives year/quarter
+function getDateInfo(dateValue) {
     if (!dateValue) {
         return null;
     }
 
     const value = String(dateValue).trim();
 
-    // Handles M/D/YYYY and MM/DD/YYYY
-    const parts = value.split("/");
+    // Handles M/D/YYYY or MM/DD/YYYY
+    const match = value.match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
+    );
 
-    if (parts.length === 3) {
-        const month = Number(parts[0]);
-        const day = Number(parts[1]);
-        const year = Number(parts[2]);
+    if (match) {
+        const month = Number(match[1]);
+        const day = Number(match[2]);
+        const year = Number(match[3]);
 
-        const validMonth =
-            Number.isInteger(month) &&
-            month >= 1 &&
-            month <= 12;
+        const date = new Date(year, month - 1, day);
 
-        const validDay =
-            Number.isInteger(day) &&
-            day >= 1 &&
-            day <= 31;
+        if (
+            date.getFullYear() === year &&
+            date.getMonth() === month - 1 &&
+            date.getDate() === day
+        ) {
+            return {
+                year: year,
+                month: month,
+                day: day,
+                quarter: "Q" + Math.ceil(month / 3)
+            };
+        }
 
-        const validYear =
-            Number.isInteger(year) &&
-            year >= 1900 &&
-            year <= 2100;
+        return null;
+    }
 
-        if (validMonth && validDay && validYear) {
+    // Handles YYYY-MM-DD
+    const isoMatch = value.match(
+        /^(\d{4})-(\d{1,2})-(\d{1,2})/
+    );
+
+    if (isoMatch) {
+        const year = Number(isoMatch[1]);
+        const month = Number(isoMatch[2]);
+        const day = Number(isoMatch[3]);
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getFullYear() === year &&
+            date.getMonth() === month - 1 &&
+            date.getDate() === day
+        ) {
             return {
                 year: year,
                 month: month,
@@ -95,27 +147,7 @@ function parseDashboardDate(dateValue) {
         }
     }
 
-    // Fallback for other valid date formats
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return null;
-    }
-
-    const month = date.getMonth() + 1;
-
-    return {
-        year: date.getFullYear(),
-        month: month,
-        day: date.getDate(),
-        quarter: "Q" + Math.ceil(month / 3)
-    };
-}
-
-
-// Returns year and quarter for a date
-function getDateInfo(dateValue) {
-    return parseDashboardDate(dateValue);
+    return null;
 }
 
 
@@ -123,7 +155,7 @@ function getDateInfo(dateValue) {
 // NUMBER HELPERS
 // ========================================
 
-// Converts Salesforce currency text into a number
+// Converts Salesforce currency text to numbers
 function parseNumber(value) {
     if (
         value === null ||
@@ -151,8 +183,7 @@ function parseNumber(value) {
     return isNegative ? -number : number;
 }
 
-
-// Formats a number as US dollars
+// Formats values as USD
 function formatCurrency(value) {
     return new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -167,57 +198,48 @@ function formatCurrency(value) {
 // ========================================
 
 // Enabled Revenue:
-// Amount (converted) for Order and Order Partially Won
+// Amount (converted) for won opportunities
 function calculateEnabledRevenue(opportunities) {
     return opportunities
         .filter(row =>
             isWon(row["Opportunity Stage"])
         )
         .reduce((total, row) => {
-            return (
-                total +
-                parseNumber(row["Amount (converted)"])
-            );
+            return total +
+                parseNumber(row["Amount (converted)"]);
         }, 0);
 }
 
-
 // Open Pipeline:
-// Amount (converted) for open funnel stages
+// Amount (converted) for open opportunities
 function calculateOpenPipeline(opportunities) {
     return opportunities
         .filter(row =>
             isOpen(row["Opportunity Stage"])
         )
         .reduce((total, row) => {
-            return (
-                total +
-                parseNumber(row["Amount (converted)"])
-            );
+            return total +
+                parseNumber(row["Amount (converted)"]);
         }, 0);
 }
 
-
 // Weighted Revenue:
-// Expected Revenue (converted) for open funnel stages
+// Expected Revenue (converted) for open opportunities
 function calculateWeightedRevenue(opportunities) {
     return opportunities
         .filter(row =>
             isOpen(row["Opportunity Stage"])
         )
         .reduce((total, row) => {
-            return (
-                total +
+            return total +
                 parseNumber(
                     row["Expected Revenue (converted)"]
-                )
-            );
+                );
         }, 0);
 }
 
-
 // WIN%:
-// Wins divided by wins plus losses
+// Won opportunities divided by all closed opportunities
 function calculateWinRate(opportunities) {
     const wins = opportunities.filter(row =>
         isWon(row["Opportunity Stage"])
@@ -255,10 +277,7 @@ function parseCSVRows(csvText) {
         const nextCharacter = csvText[i + 1];
 
         if (character === '"') {
-            if (
-                insideQuotes &&
-                nextCharacter === '"'
-            ) {
+            if (insideQuotes && nextCharacter === '"') {
                 value += '"';
                 i++;
             } else {
@@ -314,7 +333,6 @@ function parseCSVRows(csvText) {
     return rows;
 }
 
-
 // Converts CSV rows into JavaScript objects
 function parseCSV(csvText) {
     const rows = parseCSVRows(csvText);
@@ -328,8 +346,6 @@ function parseCSV(csvText) {
             let cleanedHeader =
                 String(header).trim();
 
-            // Removes a hidden Excel character
-            // from the first header when present
             if (index === 0) {
                 cleanedHeader =
                     cleanedHeader.replace(
@@ -387,7 +403,6 @@ function populateDemoYearFilter(opportunities) {
         )
     ].sort((a, b) => a - b);
 
-    // Clears the dropdown before adding options
     yearFilter.innerHTML = "";
 
     const allYearsOption =
@@ -410,7 +425,7 @@ function populateDemoYearFilter(opportunities) {
 }
 
 
-// Returns opportunities matching Demo Year
+// Returns opportunities matching selected Demo Year
 function getFilteredOpportunities() {
     const yearFilter =
         document.getElementById(
@@ -500,7 +515,7 @@ function displayKPIs(opportunities) {
         winRate.toFixed(1) + "%";
 
     console.log(
-        "Filtered opportunities:",
+        "Filtered dPCR opportunities:",
         opportunities.length
     );
 
@@ -511,7 +526,7 @@ function displayKPIs(opportunities) {
 }
 
 
-// Recalculates KPIs using current filters
+// Recalculates KPIs when Demo Year changes
 function refreshDashboard() {
     const filteredOpportunities =
         getFilteredOpportunities();
@@ -543,16 +558,18 @@ async function loadOpportunityData() {
 
         const csvText = await response.text();
 
-        allOpportunities = parseCSV(csvText);
+        // Read the complete Salesforce export
+        const importedOpportunities =
+            parseCSV(csvText);
 
-        if (allOpportunities.length === 0) {
+        if (importedOpportunities.length === 0) {
             throw new Error(
-                "The opportunity CSV contains " +
-                "no data rows."
+                "The opportunity CSV contains no data rows."
             );
         }
 
         const requiredColumns = [
+            "Assigned",
             "Created Date",
             "Opportunity Stage",
             "Amount (converted)",
@@ -562,7 +579,7 @@ async function loadOpportunityData() {
         const missingColumns =
             requiredColumns.filter(column =>
                 !Object.prototype.hasOwnProperty.call(
-                    allOpportunities[0],
+                    importedOpportunities[0],
                     column
                 )
             );
@@ -574,16 +591,35 @@ async function loadOpportunityData() {
             );
         }
 
-        populateDemoYearFilter(
-            allOpportunities
-        );
-
-        refreshDashboard();
+        // Keep only dedicated dPCR FAS opportunities
+        allOpportunities =
+            importedOpportunities.filter(row =>
+                isDpcrFAS(row["Assigned"])
+            );
 
         console.log(
-            "Total opportunities loaded:",
+            "Total Salesforce rows:",
+            importedOpportunities.length
+        );
+
+        console.log(
+            "Dedicated dPCR FAS rows:",
             allOpportunities.length
         );
+
+        if (allOpportunities.length === 0) {
+            throw new Error(
+                "No opportunities matched the dPCR FAS team. " +
+                "Check the Assigned names in Salesforce."
+            );
+        }
+
+        // Populate Demo Year from dPCR opportunities only
+        populateDemoYearFilter(allOpportunities);
+
+        // Calculate and display the KPIs
+        refreshDashboard();
+
     } catch (error) {
         console.error(
             "Dashboard data error:",
