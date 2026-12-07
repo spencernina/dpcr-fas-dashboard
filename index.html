@@ -71,7 +71,9 @@
         </p>
 
 
-        <!-- SHARED FILTER -->
+        <!-- =========================== -->
+        <!-- SHARED FILTERS              -->
+        <!-- =========================== -->
 
         <div class="dashboard-filters">
 
@@ -81,6 +83,7 @@
                 </label>
 
                 <select id="opportunity-type-filter">
+
                     <option value="all">
                         All Opportunities
                     </option>
@@ -92,18 +95,23 @@
                     <option value="consumable">
                         Consumable
                     </option>
+
                 </select>
             </div>
 
         </div>
 
 
-        <!-- COMMERCIAL IMPACT -->
+        <!-- =========================== -->
+        <!-- COMMERCIAL IMPACT           -->
+        <!-- =========================== -->
 
         <h2>Commercial Impact</h2>
 
 
-        <!-- CLOSED OPPORTUNITIES -->
+        <!-- =========================== -->
+        <!-- CLOSED OPPORTUNITIES        -->
+        <!-- =========================== -->
 
         <section class="kpi-section">
 
@@ -129,6 +137,7 @@
                     </label>
 
                     <select id="closed-quarter-filter">
+
                         <option value="all">
                             All Quarters
                         </option>
@@ -137,11 +146,25 @@
                         <option value="Q2">Q2</option>
                         <option value="Q3">Q3</option>
                         <option value="Q4">Q4</option>
+
                     </select>
                 </div>
 
             </div>
 
+
+            <!-- CLOSED OPPORTUNITY COUNT -->
+
+            <div>
+                <h4>Closed Opportunities</h4>
+
+                <p id="closed-opportunity-count">
+                    Loading...
+                </p>
+            </div>
+
+
+            <!-- ENABLED REVENUE -->
 
             <div>
                 <h4>Enabled Revenue</h4>
@@ -151,6 +174,8 @@
                 </p>
             </div>
 
+
+            <!-- WIN RATE -->
 
             <div>
                 <h4>WIN%</h4>
@@ -163,7 +188,9 @@
         </section>
 
 
-        <!-- OPEN OPPORTUNITIES -->
+        <!-- =========================== -->
+        <!-- OPEN OPPORTUNITIES          -->
+        <!-- =========================== -->
 
         <section class="kpi-section">
 
@@ -189,6 +216,7 @@
                     </label>
 
                     <select id="open-quarter-filter">
+
                         <option value="all">
                             All Quarters
                         </option>
@@ -197,11 +225,25 @@
                         <option value="Q2">Q2</option>
                         <option value="Q3">Q3</option>
                         <option value="Q4">Q4</option>
+
                     </select>
                 </div>
 
             </div>
 
+
+            <!-- OPEN OPPORTUNITY COUNT -->
+
+            <div>
+                <h4>Open Opportunities</h4>
+
+                <p id="open-opportunity-count">
+                    Loading...
+                </p>
+            </div>
+
+
+            <!-- OPEN PIPELINE -->
 
             <div>
                 <h4>Open Pipeline</h4>
@@ -211,6 +253,8 @@
                 </p>
             </div>
 
+
+            <!-- WEIGHTED REVENUE -->
 
             <div>
                 <h4>Weighted Revenue</h4>
@@ -224,6 +268,10 @@
 
     </main>
 
+
+    <!-- =============================== -->
+    <!-- DASHBOARD JAVASCRIPT            -->
+    <!-- =============================== -->
 
     <script src="script.js"></script>
 
