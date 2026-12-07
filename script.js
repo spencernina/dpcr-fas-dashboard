@@ -1,35 +1,28 @@
 // ========================================
 // dPCR FAS DASHBOARD
-// TEMPORARY CLIENT-SIDE PASSWORD GATE
 // ========================================
 
 let allOpportunities = [];
 let dashboardInitialized = false;
 
 // ========================================
-// PASSWORD AUTHENTICATION
+// TEMPORARY PASSWORD LOGIN
 // ========================================
 
-// SHA-256 hash only.
-// The actual password is NOT stored in this file.
 const DASHBOARD_PASSWORD_HASH =
     "7559cf768e8ae8ec47c9260a786c244ea1455177e4a359d755b946ef0a4a26a6";
 
 async function sha256(text) {
-    const data =
-        new TextEncoder().encode(text);
+    const data = new TextEncoder().encode(text);
 
-    const hashBuffer =
-        await crypto.subtle.digest(
-            "SHA-256",
-            data
-        );
+    const hashBuffer = await crypto.subtle.digest(
+        "SHA-256",
+        data
+    );
 
     return [...new Uint8Array(hashBuffer)]
         .map(byte =>
-            byte
-                .toString(16)
-                .padStart(2, "0")
+            byte.toString(16).padStart(2, "0")
         )
         .join("");
 }
@@ -38,24 +31,16 @@ async function handleLogin(event) {
     event.preventDefault();
 
     const passwordInput =
-        document.getElementById(
-            "dashboard-password"
-        );
+        document.getElementById("dashboard-password");
 
     const loginError =
-        document.getElementById(
-            "login-error"
-        );
+        document.getElementById("login-error");
 
     const loginScreen =
-        document.getElementById(
-            "login-screen"
-        );
+        document.getElementById("login-screen");
 
     const dashboardContent =
-        document.getElementById(
-            "dashboard-content"
-        );
+        document.getElementById("dashboard-content");
 
     if (
         !passwordInput ||
@@ -68,38 +53,27 @@ async function handleLogin(event) {
         return;
     }
 
-    const enteredPassword =
-        passwordInput.value;
+    const enteredHash = await sha256(
+        passwordInput.value
+    );
 
-    const enteredHash =
-        await sha256(
-            enteredPassword
-        );
+    passwordInput.value = "";
 
-    if (
-        enteredHash ===
-        DASHBOARD_PASSWORD_HASH
-    ) {
-        // Clear password from the input.
-        passwordInput.value = "";
+    if (enteredHash === DASHBOARD_PASSWORD_HASH) {
 
         if (loginError) {
             loginError.hidden = true;
         }
 
-        // Hide login and reveal dashboard.
         loginScreen.hidden = true;
         dashboardContent.hidden = false;
 
-        // Only now initialize the dashboard
-        // and request opportunities.csv.
         if (!dashboardInitialized) {
             dashboardInitialized = true;
             initializeDashboard();
         }
 
     } else {
-        passwordInput.value = "";
 
         if (loginError) {
             loginError.hidden = false;
@@ -111,14 +85,7 @@ async function handleLogin(event) {
 
 function initializeLogin() {
     const loginForm =
-        document.getElementById(
-            "login-form"
-        );
-
-    const passwordInput =
-        document.getElementById(
-            "dashboard-password"
-        );
+        document.getElementById("login-form");
 
     if (!loginForm) {
         console.error(
@@ -131,10 +98,6 @@ function initializeLogin() {
         "submit",
         handleLogin
     );
-
-    if (passwordInput) {
-        passwordInput.focus();
-    }
 }
 
 
@@ -164,7 +127,6 @@ const foundationFASTeam = [
     "Saliha Majdoul"
 ];
 
-
 // ========================================
 // NAME NORMALIZATION
 // ========================================
@@ -177,19 +139,13 @@ function normalizeFASName(name) {
         .replace(/\s+/g, " ");
 }
 
-const dpcrFASNames =
-    new Set(
-        dpcrFASTeam.map(
-            normalizeFASName
-        )
-    );
+const dpcrFASNames = new Set(
+    dpcrFASTeam.map(normalizeFASName)
+);
 
-const foundationFASNames =
-    new Set(
-        foundationFASTeam.map(
-            normalizeFASName
-        )
-    );
+const foundationFASNames = new Set(
+    foundationFASTeam.map(normalizeFASName)
+);
 
 function isDpcrFAS(name) {
     return dpcrFASNames.has(
@@ -203,19 +159,17 @@ function isFoundationFAS(name) {
     );
 }
 
-
 // ========================================
 // QIACUITY INSTRUMENTS
 // ========================================
 
-const qiacuityInstruments =
-    new Set([
-        "qiacuity one, 2-plex",
-        "qiacuity one, 5-plex",
-        "qiacuity four",
-        "qiacuity eight",
-        "qiacuitydx"
-    ]);
+const qiacuityInstruments = new Set([
+    "qiacuity one, 2-plex",
+    "qiacuity one, 5-plex",
+    "qiacuity four",
+    "qiacuity eight",
+    "qiacuitydx"
+]);
 
 function isQIAcuity(instrumentType) {
     return qiacuityInstruments.has(
@@ -225,7 +179,6 @@ function isQIAcuity(instrumentType) {
     );
 }
 
-
 // ========================================
 // OPPORTUNITY TYPE
 // ========================================
@@ -233,14 +186,11 @@ function isQIAcuity(instrumentType) {
 function getOpportunityType(row) {
     return String(
         row["Opportunity Type"] || ""
-    )
-        .trim()
-        .toLowerCase();
+    ).trim().toLowerCase();
 }
 
 function isValidOpportunityType(row) {
-    const type =
-        getOpportunityType(row);
+    const type = getOpportunityType(row);
 
     return (
         type === "instrument" ||
@@ -248,22 +198,21 @@ function isValidOpportunityType(row) {
     );
 }
 
-
 // ========================================
-// EXCLUSIONS
+// SUBJECT EXCLUSIONS
 // ========================================
 
-// DNC remains case-sensitive.
+// Case-sensitive uppercase DNC only.
+
 function isDNC(subject) {
     return String(subject || "")
         .includes("DNC");
 }
 
-// Matches Power BI:
-// exclude Pre- and pre-
+// Exclude Pre- and pre-.
+
 function isPreSalesActivity(subject) {
-    const value =
-        String(subject || "");
+    const value = String(subject || "");
 
     return (
         value.includes("Pre-") ||
@@ -271,21 +220,22 @@ function isPreSalesActivity(subject) {
     );
 }
 
-const excludedReasons =
-    new Set([
-        "Business Closure",
-        "Business Closure or Contact Lost",
-        "Lost or No Funding",
-        "Rejected - no funding"
-    ]);
+// ========================================
+// EXCLUDED OPPORTUNITY REASONS
+// ========================================
+
+const excludedReasons = new Set([
+    "Business Closure",
+    "Business Closure or Contact Lost",
+    "Lost or No Funding",
+    "Rejected - no funding"
+]);
 
 function isExcludedReason(reason) {
     return excludedReasons.has(
-        String(reason || "")
-            .trim()
+        String(reason || "").trim()
     );
 }
-
 
 // ========================================
 // OPPORTUNITY STAGES
@@ -298,8 +248,7 @@ function normalizeStage(stage) {
 }
 
 function isWon(stage) {
-    const value =
-        normalizeStage(stage);
+    const value = normalizeStage(stage);
 
     return (
         value === "order" ||
@@ -308,35 +257,27 @@ function isWon(stage) {
 }
 
 function isLost(stage) {
-    return (
-        normalizeStage(stage) ===
-        "lost"
-    );
+    return normalizeStage(stage) === "lost";
 }
 
 function isClosed(stage) {
-    return (
-        isWon(stage) ||
-        isLost(stage)
-    );
+    return isWon(stage) || isLost(stage);
 }
 
-const openStages =
-    new Set([
-        "universe",
-        "above the funnel",
-        "enter the funnel",
-        "mid funnel",
-        "best few - upside",
-        "best few - forecastable"
-    ]);
+const openStages = new Set([
+    "universe",
+    "above the funnel",
+    "enter the funnel",
+    "mid funnel",
+    "best few - upside",
+    "best few - forecastable"
+]);
 
 function isOpen(stage) {
     return openStages.has(
         normalizeStage(stage)
     );
 }
-
 
 // ========================================
 // DATE HELPERS
@@ -347,49 +288,33 @@ function getDateInfo(dateValue) {
         return null;
     }
 
-    const value =
-        String(dateValue).trim();
+    const value = String(dateValue).trim();
 
     let year;
     let month;
     let day;
 
-    const usMatch =
-        value.match(
-            /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s|$)/
-        );
+    const usMatch = value.match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s|$)/
+    );
 
-    const isoMatch =
-        value.match(
-            /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]|$)/
-        );
+    const isoMatch = value.match(
+        /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]|$)/
+    );
 
     if (usMatch) {
-        month =
-            Number(usMatch[1]);
-
-        day =
-            Number(usMatch[2]);
-
-        year =
-            Number(usMatch[3]);
-
+        month = Number(usMatch[1]);
+        day = Number(usMatch[2]);
+        year = Number(usMatch[3]);
     } else if (isoMatch) {
-        year =
-            Number(isoMatch[1]);
-
-        month =
-            Number(isoMatch[2]);
-
-        day =
-            Number(isoMatch[3]);
-
+        year = Number(isoMatch[1]);
+        month = Number(isoMatch[2]);
+        day = Number(isoMatch[3]);
     } else {
         return null;
     }
 
-    const date =
-        new Date(0);
+    const date = new Date(0);
 
     date.setFullYear(
         year,
@@ -397,12 +322,7 @@ function getDateInfo(dateValue) {
         day
     );
 
-    date.setHours(
-        0,
-        0,
-        0,
-        0
-    );
+    date.setHours(0, 0, 0, 0);
 
     if (
         date.getFullYear() !== year ||
@@ -416,34 +336,29 @@ function getDateInfo(dateValue) {
         year,
         month,
         day,
-        quarter:
-            "Q" +
-            Math.ceil(month / 3),
-        timestamp:
-            date.getTime()
+        quarter: "Q" + Math.ceil(month / 3),
+        timestamp: date.getTime()
     };
 }
 
+// ========================================
+// COMMERCIAL REPORTING DATE
+// ========================================
 
-// Closed opportunities:
-// Opportunity Won/Lost Date.
+// Closed:
+// Opportunity Won/Lost Date
+// Fallback: Close Date
 //
-// Fallback:
-// Close Date.
-//
-// Open opportunities:
-// Close Date = expected close date.
+// Open:
+// Close Date (expected close)
 
 function getCommercialDateInfo(row) {
-    const stage =
-        row["Opportunity Stage"];
+    const stage = row["Opportunity Stage"];
 
     if (isClosed(stage)) {
         return (
             getDateInfo(
-                row[
-                    "Opportunity Won/Lost Date"
-                ]
+                row["Opportunity Won/Lost Date"]
             ) ||
             getDateInfo(
                 row["Close Date"]
@@ -460,7 +375,6 @@ function getCommercialDateInfo(row) {
     return null;
 }
 
-
 // ========================================
 // NUMBER HELPERS
 // ========================================
@@ -474,8 +388,7 @@ function parseNumber(value) {
         return 0;
     }
 
-    const originalValue =
-        String(value).trim();
+    const originalValue = String(value).trim();
 
     const isNegative =
         originalValue.startsWith("(") &&
@@ -487,34 +400,27 @@ function parseNumber(value) {
             ""
         );
 
-    const number =
-        Number(cleanedValue);
+    const number = Number(cleanedValue);
 
     if (!Number.isFinite(number)) {
         return 0;
     }
 
-    return isNegative
-        ? -number
-        : number;
+    return isNegative ? -number : number;
 }
 
-const currencyFormatter =
-    new Intl.NumberFormat(
-        "en-US",
-        {
-            style: "currency",
-            currency: "USD",
-            maximumFractionDigits: 0
-        }
-    );
+const currencyFormatter = new Intl.NumberFormat(
+    "en-US",
+    {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+    }
+);
 
 function formatCurrency(value) {
-    return currencyFormatter.format(
-        value
-    );
+    return currencyFormatter.format(value);
 }
-
 
 // ========================================
 // CSV PARSER
@@ -527,27 +433,16 @@ function parseCSVRows(csvText) {
     let value = "";
     let insideQuotes = false;
 
-    for (
-        let i = 0;
-        i < csvText.length;
-        i++
-    ) {
-        const character =
-            csvText[i];
-
-        const nextCharacter =
-            csvText[i + 1];
+    for (let i = 0; i < csvText.length; i++) {
+        const character = csvText[i];
+        const nextCharacter = csvText[i + 1];
 
         if (character === '"') {
-            if (
-                insideQuotes &&
-                nextCharacter === '"'
-            ) {
+            if (insideQuotes && nextCharacter === '"') {
                 value += '"';
                 i++;
             } else {
-                insideQuotes =
-                    !insideQuotes;
+                insideQuotes = !insideQuotes;
             }
 
         } else if (
@@ -558,10 +453,7 @@ function parseCSVRows(csvText) {
             value = "";
 
         } else if (
-            (
-                character === "\n" ||
-                character === "\r"
-            ) &&
+            (character === "\n" || character === "\r") &&
             !insideQuotes
         ) {
             if (
@@ -575,10 +467,8 @@ function parseCSVRows(csvText) {
             value = "";
 
             if (
-                row.some(
-                    cell =>
-                        String(cell)
-                            .trim() !== ""
+                row.some(cell =>
+                    String(cell).trim() !== ""
                 )
             ) {
                 rows.push(row);
@@ -600,10 +490,8 @@ function parseCSVRows(csvText) {
     row.push(value);
 
     if (
-        row.some(
-            cell =>
-                String(cell)
-                    .trim() !== ""
+        row.some(cell =>
+            String(cell).trim() !== ""
         )
     ) {
         rows.push(row);
@@ -613,53 +501,42 @@ function parseCSVRows(csvText) {
 }
 
 function parseCSV(csvText) {
-    const rows =
-        parseCSVRows(csvText);
+    const rows = parseCSVRows(csvText);
 
     if (rows.length === 0) {
         return [];
     }
 
-    const headers =
-        rows[0].map(
-            (header, index) => {
-                let cleanedHeader =
-                    String(header)
-                        .trim();
+    const headers = rows[0].map(
+        (header, index) => {
+            let cleanedHeader =
+                String(header).trim();
 
-                if (index === 0) {
-                    cleanedHeader =
-                        cleanedHeader.replace(
-                            /^\uFEFF/,
-                            ""
-                        );
-                }
-
-                return cleanedHeader;
+            if (index === 0) {
+                cleanedHeader =
+                    cleanedHeader.replace(
+                        /^\uFEFF/,
+                        ""
+                    );
             }
-        );
 
-    return rows
-        .slice(1)
-        .map(values => {
-            const opportunity = {};
+            return cleanedHeader;
+        }
+    );
 
-            headers.forEach(
-                (header, index) => {
-                    opportunity[header] =
-                        values[index] !==
-                        undefined
-                            ? String(
-                                values[index]
-                            ).trim()
-                            : "";
-                }
-            );
+    return rows.slice(1).map(values => {
+        const opportunity = {};
 
-            return opportunity;
+        headers.forEach((header, index) => {
+            opportunity[header] =
+                values[index] !== undefined
+                    ? String(values[index]).trim()
+                    : "";
         });
-}
 
+        return opportunity;
+    });
+}
 
 // ========================================
 // PREPARE FAS ACTIVITIES
@@ -667,42 +544,30 @@ function parseCSV(csvText) {
 
 function prepareActivities(rows) {
     return rows
-
         .filter(row => {
-            if (
-                !isValidOpportunityType(
-                    row
-                )
-            ) {
+
+            // Instrument and Consumable only.
+            if (!isValidOpportunityType(row)) {
                 return false;
             }
 
-            if (
-                isDNC(
-                    row["Subject"]
-                )
-            ) {
+            // Exclude uppercase DNC.
+            if (isDNC(row["Subject"])) {
                 return false;
             }
 
-            if (
-                isPreSalesActivity(
-                    row["Subject"]
-                )
-            ) {
+            // Exclude Pre- and pre-.
+            if (isPreSalesActivity(row["Subject"])) {
                 return false;
             }
 
-            if (
-                isExcludedReason(
-                    row["Reason"]
-                )
-            ) {
+            // Exclude four Reason values.
+            if (isExcludedReason(row["Reason"])) {
                 return false;
             }
 
-            const assigned =
-                row["Assigned"];
+            // Recognized FAS only.
+            const assigned = row["Assigned"];
 
             if (
                 !isDpcrFAS(assigned) &&
@@ -711,138 +576,96 @@ function prepareActivities(rows) {
                 return false;
             }
 
+            // Opportunity ID required.
             if (
                 !String(
-                    row[
-                        "Opportunity ID"
-                    ] || ""
+                    row["Opportunity ID"] || ""
                 ).trim()
             ) {
                 return false;
             }
 
-            return (
-                getDateInfo(
-                    row["Created Date"]
-                ) !== null
-            );
+            // Activity Created Date required.
+            return getDateInfo(
+                row["Created Date"]
+            ) !== null;
         })
-
         .map(row => ({
             ...row,
 
-            _demoDateInfo:
-                getDateInfo(
-                    row["Created Date"]
-                ),
+            _demoDateInfo: getDateInfo(
+                row["Created Date"]
+            ),
 
-            _team:
-                isDpcrFAS(
-                    row["Assigned"]
-                )
-                    ? "dpcr"
-                    : "foundation"
+            _team: isDpcrFAS(
+                row["Assigned"]
+            )
+                ? "dpcr"
+                : "foundation"
         }));
 }
 
-
 // ========================================
-// GROUP BY OPPORTUNITY
+// GROUP BY OPPORTUNITY ID
 // ========================================
 
-function groupByOpportunity(
-    activities
-) {
-    const groups =
-        new Map();
+function groupByOpportunity(activities) {
+    const groups = new Map();
 
-    activities.forEach(
-        activity => {
-            const id =
-                String(
-                    activity[
-                        "Opportunity ID"
-                    ]
-                ).trim();
+    activities.forEach(activity => {
+        const id = String(
+            activity["Opportunity ID"]
+        ).trim();
 
-            if (!groups.has(id)) {
-                groups.set(
-                    id,
-                    []
-                );
-            }
-
-            groups
-                .get(id)
-                .push(activity);
+        if (!groups.has(id)) {
+            groups.set(id, []);
         }
-    );
+
+        groups.get(id).push(activity);
+    });
 
     return groups;
 }
 
-
 // ========================================
-// MOST RECENT ACTIVITY
+// SELECT MOST RECENT ACTIVITY
 // ========================================
 
-function selectMostRecent(
-    activities
-) {
-    if (
-        activities.length === 0
-    ) {
+function selectMostRecent(activities) {
+    if (activities.length === 0) {
         return null;
     }
 
     return activities.reduce(
-        (
-            latest,
-            current
-        ) => {
+        (latest, current) => {
+
             if (!latest) {
                 return current;
             }
 
             const currentDate =
-                current
-                    ._demoDateInfo
-                    .timestamp;
+                current._demoDateInfo.timestamp;
 
             const latestDate =
-                latest
-                    ._demoDateInfo
-                    .timestamp;
+                latest._demoDateInfo.timestamp;
 
-            if (
-                currentDate >
-                latestDate
-            ) {
+            if (currentDate > latestDate) {
                 return current;
             }
 
-            if (
-                currentDate ===
-                latestDate
-            ) {
-                const currentID =
-                    String(
-                        current[
-                            "Activity ID"
-                        ] || ""
-                    );
+            // Stable same-day tie-breaker.
+            // Activity ID does not imply time order.
+            if (currentDate === latestDate) {
 
-                const latestID =
-                    String(
-                        latest[
-                            "Activity ID"
-                        ] || ""
-                    );
+                const currentID = String(
+                    current["Activity ID"] || ""
+                );
 
-                if (
-                    currentID >
-                    latestID
-                ) {
+                const latestID = String(
+                    latest["Activity ID"] || ""
+                );
+
+                if (currentID > latestID) {
                     return current;
                 }
             }
@@ -852,7 +675,6 @@ function selectMostRecent(
         null
     );
 }
-
 
 // ========================================
 // OPPORTUNITY ATTRIBUTION
@@ -865,51 +687,41 @@ function selectActivityForTeam(
     const dpcrActivities =
         activities.filter(
             activity =>
-                activity._team ===
-                "dpcr"
+                activity._team === "dpcr"
         );
 
     const foundationActivities =
         activities.filter(
             activity =>
-                activity._team ===
-                "foundation"
+                activity._team === "foundation"
         );
 
     const latestActivity =
-        selectMostRecent(
-            activities
-        );
+        selectMostRecent(activities);
 
     if (!latestActivity) {
         return null;
     }
 
     const opportunityType =
-        getOpportunityType(
-            latestActivity
-        );
+        getOpportunityType(latestActivity);
 
-    // Consumables:
-    // each supporting team can receive
-    // one instance of credit.
+    // ====================================
+    // CONSUMABLE OPPORTUNITIES
+    // ====================================
 
-    if (
-        opportunityType ===
-        "consumable"
-    ) {
-        if (
-            targetTeam === "dpcr"
-        ) {
+    // Each participating team receives
+    // credit once per opportunity.
+
+    if (opportunityType === "consumable") {
+
+        if (targetTeam === "dpcr") {
             return selectMostRecent(
                 dpcrActivities
             );
         }
 
-        if (
-            targetTeam ===
-            "foundation"
-        ) {
+        if (targetTeam === "foundation") {
             return selectMostRecent(
                 foundationActivities
             );
@@ -918,23 +730,21 @@ function selectActivityForTeam(
         return null;
     }
 
-    // Instrument opportunities.
+    // ====================================
+    // INSTRUMENT OPPORTUNITIES
+    // ====================================
 
     const instrumentType =
-        latestActivity[
-            "Instrument Type"
-        ];
+        latestActivity["Instrument Type"];
 
     const hasInstrumentType =
-        String(
-            instrumentType || ""
-        ).trim() !== "";
+        String(instrumentType || "")
+            .trim() !== "";
 
     if (hasInstrumentType) {
+
         const priorityTeam =
-            isQIAcuity(
-                instrumentType
-            )
+            isQIAcuity(instrumentType)
                 ? "dpcr"
                 : "foundation";
 
@@ -943,32 +753,24 @@ function selectActivityForTeam(
                 ? dpcrActivities
                 : foundationActivities;
 
-        if (
-            priorityActivities.length >
-            0
-        ) {
-            return (
-                targetTeam ===
-                priorityTeam
-            )
-                ? selectMostRecent(
-                    priorityActivities
-                )
-                : null;
+        if (priorityActivities.length > 0) {
+
+            if (targetTeam !== priorityTeam) {
+                return null;
+            }
+
+            return selectMostRecent(
+                priorityActivities
+            );
         }
 
-        // Priority team did not participate.
-        // Supporting team keeps credit.
-
+        // Fallback to supporting team.
         const fallbackTeam =
             priorityTeam === "dpcr"
                 ? "foundation"
                 : "dpcr";
 
-        if (
-            targetTeam !==
-            fallbackTeam
-        ) {
+        if (targetTeam !== fallbackTeam) {
             return null;
         }
 
@@ -979,16 +781,13 @@ function selectActivityForTeam(
         );
     }
 
-    // Missing instrument type.
+    // Missing Instrument Type:
+    // use most recent supporting team.
 
-    return (
-        latestActivity._team ===
-        targetTeam
-    )
+    return latestActivity._team === targetTeam
         ? latestActivity
         : null;
 }
-
 
 // ========================================
 // DEDUPLICATE OPPORTUNITIES
@@ -999,37 +798,30 @@ function deduplicateOpportunities(
     targetTeam
 ) {
     const groups =
-        groupByOpportunity(
-            activities
-        );
+        groupByOpportunity(activities);
 
-    const selectedOpportunities =
-        [];
+    const selectedOpportunities = [];
 
-    groups.forEach(
-        opportunityActivities => {
-            const selected =
-                selectActivityForTeam(
-                    opportunityActivities,
-                    targetTeam
-                );
+    groups.forEach(opportunityActivities => {
 
-            if (selected) {
-                selectedOpportunities.push({
-                    ...selected,
+        const selected =
+            selectActivityForTeam(
+                opportunityActivities,
+                targetTeam
+            );
 
-                    _commercialDateInfo:
-                        getCommercialDateInfo(
-                            selected
-                        )
-                });
-            }
+        if (selected) {
+            selectedOpportunities.push({
+                ...selected,
+
+                _commercialDateInfo:
+                    getCommercialDateInfo(selected)
+            });
         }
-    );
+    });
 
     return selectedOpportunities;
 }
-
 
 // ========================================
 // FILTER HELPERS
@@ -1053,22 +845,17 @@ function matchesPeriod(
         selectedYear === "all" ||
         (
             dateInfo !== null &&
-            String(dateInfo.year) ===
-                selectedYear
+            String(dateInfo.year) === selectedYear
         );
 
     const matchesQuarter =
         selectedQuarter === "all" ||
         (
             dateInfo !== null &&
-            dateInfo.quarter ===
-                selectedQuarter
+            dateInfo.quarter === selectedQuarter
         );
 
-    return (
-        matchesYear &&
-        matchesQuarter
-    );
+    return matchesYear && matchesQuarter;
 }
 
 function matchesOpportunityType(row) {
@@ -1079,11 +866,9 @@ function matchesOpportunityType(row) {
 
     return (
         selectedType === "all" ||
-        getOpportunityType(row) ===
-            selectedType
+        getOpportunityType(row) === selectedType
     );
 }
-
 
 // ========================================
 // CLOSED OPPORTUNITIES
@@ -1091,80 +876,53 @@ function matchesOpportunityType(row) {
 
 function getFilteredClosedOpportunities() {
     const selectedYear =
-        getSelectValue(
-            "closed-year-filter"
-        );
+        getSelectValue("closed-year-filter");
 
     const selectedQuarter =
-        getSelectValue(
-            "closed-quarter-filter"
-        );
+        getSelectValue("closed-quarter-filter");
 
-    return allOpportunities.filter(
-        row =>
-            isClosed(
-                row[
-                    "Opportunity Stage"
-                ]
-            ) &&
-            matchesOpportunityType(
-                row
-            ) &&
-            matchesPeriod(
-                row._commercialDateInfo,
-                selectedYear,
-                selectedQuarter
-            )
+    return allOpportunities.filter(row =>
+        isClosed(row["Opportunity Stage"]) &&
+        matchesOpportunityType(row) &&
+        matchesPeriod(
+            row._commercialDateInfo,
+            selectedYear,
+            selectedQuarter
+        )
     );
 }
 
-function calculateClosedKPIs(
-    opportunities
-) {
+function calculateClosedKPIs(opportunities) {
     let enabledRevenue = 0;
     let wins = 0;
     let losses = 0;
 
-    opportunities.forEach(
-        row => {
-            const stage =
-                row[
-                    "Opportunity Stage"
-                ];
+    opportunities.forEach(row => {
+        const stage = row["Opportunity Stage"];
 
-            if (isWon(stage)) {
-                enabledRevenue +=
-                    parseNumber(
-                        row[
-                            "Amount (converted)"
-                        ]
-                    );
+        if (isWon(stage)) {
 
-                wins++;
+            enabledRevenue += parseNumber(
+                row["Amount (converted)"]
+            );
 
-            } else if (
-                isLost(stage)
-            ) {
-                losses++;
-            }
+            wins++;
+
+        } else if (isLost(stage)) {
+            losses++;
         }
-    );
+    });
 
-    const totalClosed =
-        wins + losses;
+    const totalClosed = wins + losses;
 
     return {
         enabledRevenue,
         wins,
         losses,
 
-        winRate:
-            totalClosed > 0
-                ? (
-                    wins /
-                    totalClosed
-                ) * 100
-                : 0
+        winRate: totalClosed > 0
+            ? (wins / totalClosed) * 100
+            : 0
     };
 }
 
@@ -1173,54 +931,31 @@ function refreshClosedSection() {
         getFilteredClosedOpportunities();
 
     const results =
-        calculateClosedKPIs(
-            opportunities
-        );
+        calculateClosedKPIs(opportunities);
+
+    // NEW: CLOSED OPPORTUNITY COUNT
+    setText(
+        "closed-opportunity-count",
+        opportunities.length.toLocaleString("en-US")
+    );
 
     setText(
         "enabled-revenue",
-        formatCurrency(
-            results.enabledRevenue
-        )
+        formatCurrency(results.enabledRevenue)
     );
 
     setText(
         "win-rate",
-        results.winRate
-            .toFixed(1) +
-            "%"
+        results.winRate.toFixed(1) + "%"
     );
 
-    console.log(
-        "--- CLOSED OPPORTUNITIES ---"
-    );
-
-    console.log(
-        "Closed opportunities:",
-        opportunities.length
-    );
-
-    console.log(
-        "Enabled Revenue:",
-        results.enabledRevenue
-    );
-
-    console.log(
-        "Wins:",
-        results.wins
-    );
-
-    console.log(
-        "Losses:",
-        results.losses
-    );
-
-    console.log(
-        "WIN%:",
-        results.winRate
-    );
+    console.log("--- CLOSED OPPORTUNITIES ---");
+    console.log("Closed opportunities:", opportunities.length);
+    console.log("Enabled Revenue:", results.enabledRevenue);
+    console.log("Wins:", results.wins);
+    console.log("Losses:", results.losses);
+    console.log("WIN%:", results.winRate);
 }
-
 
 // ========================================
 // OPEN OPPORTUNITIES
@@ -1228,56 +963,36 @@ function refreshClosedSection() {
 
 function getFilteredOpenOpportunities() {
     const selectedYear =
-        getSelectValue(
-            "open-year-filter"
-        );
+        getSelectValue("open-year-filter");
 
     const selectedQuarter =
-        getSelectValue(
-            "open-quarter-filter"
-        );
+        getSelectValue("open-quarter-filter");
 
-    return allOpportunities.filter(
-        row =>
-            isOpen(
-                row[
-                    "Opportunity Stage"
-                ]
-            ) &&
-            matchesOpportunityType(
-                row
-            ) &&
-            matchesPeriod(
-                row._commercialDateInfo,
-                selectedYear,
-                selectedQuarter
-            )
+    return allOpportunities.filter(row =>
+        isOpen(row["Opportunity Stage"]) &&
+        matchesOpportunityType(row) &&
+        matchesPeriod(
+            row._commercialDateInfo,
+            selectedYear,
+            selectedQuarter
+        )
     );
 }
 
-function calculateOpenKPIs(
-    opportunities
-) {
+function calculateOpenKPIs(opportunities) {
     let openPipeline = 0;
     let weightedRevenue = 0;
 
-    opportunities.forEach(
-        row => {
-            openPipeline +=
-                parseNumber(
-                    row[
-                        "Amount (converted)"
-                    ]
-                );
+    opportunities.forEach(row => {
 
-            weightedRevenue +=
-                parseNumber(
-                    row[
-                        "Expected Revenue (converted)"
-                    ]
-                );
-        }
-    );
+        openPipeline += parseNumber(
+            row["Amount (converted)"]
+        );
+
+        weightedRevenue += parseNumber(
+            row["Expected Revenue (converted)"]
+        );
+    });
 
     return {
         openPipeline,
@@ -1290,44 +1005,29 @@ function refreshOpenSection() {
         getFilteredOpenOpportunities();
 
     const results =
-        calculateOpenKPIs(
-            opportunities
-        );
+        calculateOpenKPIs(opportunities);
+
+    // NEW: OPEN OPPORTUNITY COUNT
+    setText(
+        "open-opportunity-count",
+        opportunities.length.toLocaleString("en-US")
+    );
 
     setText(
         "open-pipeline",
-        formatCurrency(
-            results.openPipeline
-        )
+        formatCurrency(results.openPipeline)
     );
 
     setText(
         "weighted-revenue",
-        formatCurrency(
-            results.weightedRevenue
-        )
+        formatCurrency(results.weightedRevenue)
     );
 
-    console.log(
-        "--- OPEN OPPORTUNITIES ---"
-    );
-
-    console.log(
-        "Open opportunities:",
-        opportunities.length
-    );
-
-    console.log(
-        "Open Pipeline:",
-        results.openPipeline
-    );
-
-    console.log(
-        "Weighted Revenue:",
-        results.weightedRevenue
-    );
+    console.log("--- OPEN OPPORTUNITIES ---");
+    console.log("Open opportunities:", opportunities.length);
+    console.log("Open Pipeline:", results.openPipeline);
+    console.log("Weighted Revenue:", results.weightedRevenue);
 }
-
 
 // ========================================
 // DISPLAY HELPERS
@@ -1339,8 +1039,7 @@ function setText(id, text) {
 
     if (!element) {
         throw new Error(
-            "Missing element in index.html: " +
-            id
+            "Missing element in index.html: " + id
         );
     }
 
@@ -1352,7 +1051,6 @@ function refreshDashboard() {
     refreshOpenSection();
 }
 
-
 // ========================================
 // YEAR DROPDOWNS
 // ========================================
@@ -1362,9 +1060,7 @@ function populateYearFilter(
     opportunities
 ) {
     const yearFilter =
-        document.getElementById(
-            filterId
-        );
+        document.getElementById(filterId);
 
     if (!yearFilter) {
         return;
@@ -1376,77 +1072,41 @@ function populateYearFilter(
     const years = [
         ...new Set(
             opportunities
-                .map(
-                    row =>
-                        row
-                            ._commercialDateInfo
-                )
-                .filter(
-                    dateInfo =>
-                        dateInfo !== null
-                )
-                .map(
-                    dateInfo =>
-                        dateInfo.year
-                )
+                .map(row => row._commercialDateInfo)
+                .filter(dateInfo => dateInfo !== null)
+                .map(dateInfo => dateInfo.year)
         )
-    ].sort(
-        (a, b) =>
-            a - b
-    );
+    ].sort((a, b) => a - b);
 
     yearFilter.innerHTML = "";
 
     const allYearsOption =
-        document.createElement(
-            "option"
-        );
+        document.createElement("option");
 
-    allYearsOption.value =
-        "all";
+    allYearsOption.value = "all";
+    allYearsOption.textContent = "All Years";
 
-    allYearsOption.textContent =
-        "All Years";
+    yearFilter.appendChild(allYearsOption);
 
-    yearFilter.appendChild(
-        allYearsOption
-    );
+    years.forEach(year => {
+        const option =
+            document.createElement("option");
 
-    years.forEach(
-        year => {
-            const option =
-                document.createElement(
-                    "option"
-                );
+        option.value = String(year);
+        option.textContent = String(year);
 
-            option.value =
-                String(year);
+        yearFilter.appendChild(option);
+    });
 
-            option.textContent =
-                String(year);
-
-            yearFilter.appendChild(
-                option
-            );
-        }
-    );
-
-    const availableValues =
-        [
-            ...yearFilter.options
-        ].map(
-            option =>
-                option.value
-        );
+    const availableValues = [
+        ...yearFilter.options
+    ].map(option => option.value);
 
     yearFilter.value =
-        availableValues.includes(
-            previousSelection
-        )
+        availableValues.includes(previousSelection)
             ? previousSelection
             : "all";
 }
-
 
 // ========================================
 // LOAD SALESFORCE DATA
@@ -1454,18 +1114,14 @@ function populateYearFilter(
 
 async function loadOpportunityData() {
     try {
-        // IMPORTANT:
-        // This fetch occurs only after
-        // successful password entry.
 
-        const response =
-            await fetch(
-                "./data/opportunities.csv",
-                {
-                    cache:
-                        "no-store"
-                }
-            );
+        // CSV loads only after successful login.
+        const response = await fetch(
+            "./data/opportunities.csv",
+            {
+                cache: "no-store"
+            }
+        );
 
         if (!response.ok) {
             throw new Error(
@@ -1478,18 +1134,17 @@ async function loadOpportunityData() {
             await response.text();
 
         const importedOpportunities =
-            parseCSV(
-                csvText
-            );
+            parseCSV(csvText);
 
-        if (
-            importedOpportunities.length ===
-            0
-        ) {
+        if (importedOpportunities.length === 0) {
             throw new Error(
                 "The opportunity CSV contains no data rows."
             );
         }
+
+        // ====================================
+        // REQUIRED COLUMNS
+        // ====================================
 
         const requiredColumns = [
             "Opportunity ID",
@@ -1508,32 +1163,26 @@ async function loadOpportunityData() {
         ];
 
         const missingColumns =
-            requiredColumns.filter(
-                column =>
-                    !Object.prototype
-                        .hasOwnProperty
-                        .call(
-                            importedOpportunities[0],
-                            column
-                        )
+            requiredColumns.filter(column =>
+                !Object.prototype.hasOwnProperty.call(
+                    importedOpportunities[0],
+                    column
+                )
             );
 
-        if (
-            missingColumns.length >
-            0
-        ) {
+        if (missingColumns.length > 0) {
             throw new Error(
                 "Missing CSV columns: " +
-                missingColumns.join(
-                    ", "
-                )
+                missingColumns.join(", ")
             );
         }
 
+        // ====================================
+        // PREPARE AND ATTRIBUTE DATA
+        // ====================================
+
         const validActivities =
-            prepareActivities(
-                importedOpportunities
-            );
+            prepareActivities(importedOpportunities);
 
         allOpportunities =
             deduplicateOpportunities(
@@ -1541,10 +1190,7 @@ async function loadOpportunityData() {
                 "dpcr"
             );
 
-        if (
-            allOpportunities.length ===
-            0
-        ) {
+        if (allOpportunities.length === 0) {
             throw new Error(
                 "No opportunities matched the dPCR FAS attribution rules."
             );
@@ -1553,9 +1199,7 @@ async function loadOpportunityData() {
         const missingCommercialDates =
             allOpportunities.filter(
                 row =>
-                    row
-                        ._commercialDateInfo ===
-                    null
+                    row._commercialDateInfo === null
             ).length;
 
         console.log(
@@ -1578,37 +1222,32 @@ async function loadOpportunityData() {
             missingCommercialDates
         );
 
-        // Closed year options.
+        // ====================================
+        // POPULATE YEAR FILTERS
+        // ====================================
+
         populateYearFilter(
             "closed-year-filter",
-
-            allOpportunities.filter(
-                row =>
-                    isClosed(
-                        row[
-                            "Opportunity Stage"
-                        ]
-                    )
+            allOpportunities.filter(row =>
+                isClosed(row["Opportunity Stage"])
             )
         );
 
-        // Open expected-close year options.
         populateYearFilter(
             "open-year-filter",
-
-            allOpportunities.filter(
-                row =>
-                    isOpen(
-                        row[
-                            "Opportunity Stage"
-                        ]
-                    )
+            allOpportunities.filter(row =>
+                isOpen(row["Opportunity Stage"])
             )
         );
+
+        // ====================================
+        // DISPLAY DASHBOARD
+        // ====================================
 
         refreshDashboard();
 
     } catch (error) {
+
         console.error(
             "Dashboard data error:",
             error
@@ -1618,35 +1257,30 @@ async function loadOpportunityData() {
             "Data error. Check the browser Console.";
 
         [
+            "closed-opportunity-count",
             "enabled-revenue",
             "win-rate",
+            "open-opportunity-count",
             "open-pipeline",
             "weighted-revenue"
-        ].forEach(
-            id => {
-                const element =
-                    document.getElementById(
-                        id
-                    );
+        ].forEach(id => {
 
-                if (element) {
-                    element.textContent =
-                        errorMessage;
-                }
+            const element =
+                document.getElementById(id);
+
+            if (element) {
+                element.textContent =
+                    errorMessage;
             }
-        );
+        });
     }
 }
 
-
 // ========================================
-// DASHBOARD INITIALIZATION
+// INITIALIZE DASHBOARD
 // ========================================
 
-function addChangeListener(
-    id,
-    handler
-) {
+function addChangeListener(id, handler) {
     const element =
         document.getElementById(id);
 
@@ -1659,13 +1293,14 @@ function addChangeListener(
 }
 
 function initializeDashboard() {
-    // Shared Opportunity Type.
+
+    // Shared Opportunity Type filter.
     addChangeListener(
         "opportunity-type-filter",
         refreshDashboard
     );
 
-    // Closed section.
+    // Closed section filters.
     addChangeListener(
         "closed-year-filter",
         refreshClosedSection
@@ -1676,7 +1311,7 @@ function initializeDashboard() {
         refreshClosedSection
     );
 
-    // Open section.
+    // Open section filters.
     addChangeListener(
         "open-year-filter",
         refreshOpenSection
@@ -1687,30 +1322,22 @@ function initializeDashboard() {
         refreshOpenSection
     );
 
-    // CSV loads only after authentication.
+    // Load CSV only after password login.
     loadOpportunityData();
 }
-
 
 // ========================================
 // START LOGIN ONLY
 // ========================================
 
-// IMPORTANT:
-// initializeDashboard() is intentionally
-// NOT called here.
-//
-// On initial page load, only the login
-// interface is initialized.
+if (document.readyState === "loading") {
 
-if (
-    document.readyState ===
-    "loading"
-) {
     document.addEventListener(
         "DOMContentLoaded",
         initializeLogin
     );
+
 } else {
+
     initializeLogin();
 }
