@@ -3,7 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>dPCR Field Applications Dashboard</title>
 
@@ -12,266 +16,404 @@
 
 <body>
 
-    <!-- =============================== -->
-    <!-- LOGIN SCREEN                    -->
-    <!-- =============================== -->
+    <!-- ================================= -->
+    <!-- PASSWORD LOGIN                    -->
+    <!-- ================================= -->
 
-    <div id="login-screen">
+    <div id="login-screen" class="dashboard">
 
-        <h1>dPCR Field Applications</h1>
+        <header class="dashboard-header">
 
-        <h2>Performance & Impact Dashboard</h2>
+            <h1>dPCR Field Applications</h1>
 
-        <p>This dashboard requires a password.</p>
+            <h2>Performance & Impact Dashboard</h2>
 
-        <form id="login-form">
+            <p class="dashboard-tagline">
+                Enable Customers | Create Opportunities | Drive Growth
+            </p>
 
-            <div>
-                <label for="dashboard-password">
-                    Password
-                </label>
+        </header>
 
-                <input
-                    type="password"
-                    id="dashboard-password"
-                    autocomplete="current-password"
-                    required
-                >
-            </div>
+        <section class="filter-panel">
 
-            <button type="submit">
-                Sign In
-            </button>
+            <h2 class="section-title">
+                Dashboard Login
+            </h2>
 
-        </form>
+            <p>
+                Enter your password to access the dashboard.
+            </p>
 
-        <p
-            id="login-error"
-            role="alert"
-            hidden
-        >
-            Incorrect password.
-        </p>
+            <form id="login-form">
+
+                <div class="filter-group">
+
+                    <label for="dashboard-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="dashboard-password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <div class="filter-actions"
+                     style="margin-top: 16px;">
+
+                    <button
+                        type="submit"
+                        class="reset-button"
+                    >
+                        Sign In
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p
+                id="login-error"
+                role="alert"
+                hidden
+                style="color: #b91c1c; margin-top: 12px;"
+            >
+                Incorrect password.
+            </p>
+
+        </section>
 
     </div>
 
 
-    <!-- =============================== -->
-    <!-- DASHBOARD                       -->
-    <!-- =============================== -->
+    <!-- ================================= -->
+    <!-- DASHBOARD CONTENT                 -->
+    <!-- ================================= -->
 
-    <main id="dashboard-content" hidden>
+    <main
+        id="dashboard-content"
+        class="dashboard"
+        hidden
+    >
 
-        <h1>dPCR Field Applications</h1>
+        <!-- DASHBOARD HEADER -->
 
-        <h2>Performance & Impact Dashboard</h2>
+        <header class="dashboard-header">
 
-        <p>
-            Enable Customers | Create Opportunities | Drive Growth
-        </p>
+            <h1>dPCR Field Applications</h1>
 
+            <h2>Performance & Impact Dashboard</h2>
 
-        <!-- =========================== -->
-        <!-- SHARED FILTERS              -->
-        <!-- =========================== -->
+            <p class="dashboard-tagline">
+                Enable Customers | Create Opportunities | Drive Growth
+            </p>
 
-        <div class="dashboard-filters">
-
-            <div>
-                <label for="opportunity-type-filter">
-                    Opportunity Type
-                </label>
-
-                <select id="opportunity-type-filter">
-
-                    <option value="all">
-                        All Opportunities
-                    </option>
-
-                    <option value="instrument">
-                        Instrument
-                    </option>
-
-                    <option value="consumable">
-                        Consumable
-                    </option>
-
-                </select>
-            </div>
-
-        </div>
+        </header>
 
 
-        <!-- =========================== -->
-        <!-- COMMERCIAL IMPACT           -->
-        <!-- =========================== -->
+        <!-- ================================= -->
+        <!-- COMMERCIAL IMPACT                  -->
+        <!-- ================================= -->
 
-        <h2>Commercial Impact</h2>
+        <section>
+
+            <h2 class="section-title">
+                Commercial Impact
+            </h2>
 
 
-        <!-- =========================== -->
-        <!-- CLOSED OPPORTUNITIES        -->
-        <!-- =========================== -->
+            <!-- SHARED OPPORTUNITY TYPE FILTER -->
 
-        <section class="kpi-section">
+            <div class="filter-panel">
 
-            <h3>Closed Opportunities</h3>
+                <div class="filter-grid">
 
-            <div class="dashboard-filters">
+                    <div class="filter-group">
 
-                <div>
-                    <label for="closed-year-filter">
-                        Close Year
-                    </label>
+                        <label for="opportunity-type-filter">
+                            Opportunity Type
+                        </label>
 
-                    <select id="closed-year-filter">
-                        <option value="all">
-                            All Years
-                        </option>
-                    </select>
-                </div>
+                        <select id="opportunity-type-filter">
 
-                <div>
-                    <label for="closed-quarter-filter">
-                        Close Quarter
-                    </label>
+                            <option value="all">
+                                All Opportunities
+                            </option>
 
-                    <select id="closed-quarter-filter">
+                            <option value="instrument">
+                                Instrument
+                            </option>
 
-                        <option value="all">
-                            All Quarters
-                        </option>
+                            <option value="consumable">
+                                Consumable
+                            </option>
 
-                        <option value="Q1">Q1</option>
-                        <option value="Q2">Q2</option>
-                        <option value="Q3">Q3</option>
-                        <option value="Q4">Q4</option>
+                        </select>
 
-                    </select>
+                    </div>
+
                 </div>
 
             </div>
 
 
-            <!-- CLOSED OPPORTUNITY COUNT -->
+            <!-- ================================= -->
+            <!-- CLOSED OPPORTUNITIES              -->
+            <!-- ================================= -->
 
-            <div>
-                <h4>Closed Opportunities</h4>
+            <section class="kpi-section">
 
-                <p id="closed-opportunity-count">
-                    Loading...
-                </p>
-            </div>
-
-
-            <!-- ENABLED REVENUE -->
-
-            <div>
-                <h4>Enabled Revenue</h4>
-
-                <p id="enabled-revenue">
-                    Loading...
-                </p>
-            </div>
+                <h2 class="section-title">
+                    Closed Opportunities
+                </h2>
 
 
-            <!-- WIN RATE -->
+                <!-- CLOSED FILTERS -->
 
-            <div>
-                <h4>WIN%</h4>
+                <div class="filter-panel">
 
-                <p id="win-rate">
-                    Loading...
-                </p>
-            </div>
+                    <div class="filter-grid">
 
-        </section>
+                        <div class="filter-group">
+
+                            <label for="closed-year-filter">
+                                Close Year
+                            </label>
+
+                            <select id="closed-year-filter">
+
+                                <option value="all">
+                                    All Years
+                                </option>
+
+                            </select>
+
+                        </div>
 
 
-        <!-- =========================== -->
-        <!-- OPEN OPPORTUNITIES          -->
-        <!-- =========================== -->
+                        <div class="filter-group">
 
-        <section class="kpi-section">
+                            <label for="closed-quarter-filter">
+                                Close Quarter
+                            </label>
 
-            <h3>Open Opportunities</h3>
+                            <select id="closed-quarter-filter">
 
-            <div class="dashboard-filters">
+                                <option value="all">
+                                    All Quarters
+                                </option>
 
-                <div>
-                    <label for="open-year-filter">
-                        Expected Close Year
-                    </label>
+                                <option value="Q1">Q1</option>
+                                <option value="Q2">Q2</option>
+                                <option value="Q3">Q3</option>
+                                <option value="Q4">Q4</option>
 
-                    <select id="open-year-filter">
-                        <option value="all">
-                            All Years
-                        </option>
-                    </select>
+                            </select>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div>
-                    <label for="open-quarter-filter">
-                        Expected Close Quarter
-                    </label>
 
-                    <select id="open-quarter-filter">
+                <!-- CLOSED KPI CARDS -->
 
-                        <option value="all">
-                            All Quarters
-                        </option>
+                <div class="kpi-grid">
 
-                        <option value="Q1">Q1</option>
-                        <option value="Q2">Q2</option>
-                        <option value="Q3">Q3</option>
-                        <option value="Q4">Q4</option>
+                    <!-- CLOSED OPPORTUNITY COUNT -->
 
-                    </select>
+                    <article class="kpi-card">
+
+                        <h3>
+                            Closed Opportunities
+                        </h3>
+
+                        <p
+                            id="closed-opportunity-count"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
+
+                    <!-- ENABLED REVENUE -->
+
+                    <article class="kpi-card">
+
+                        <h3>
+                            Enabled Revenue
+                        </h3>
+
+                        <p
+                            id="enabled-revenue"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
+
+                    <!-- WIN RATE -->
+
+                    <article class="kpi-card">
+
+                        <h3>
+                            WIN%
+                        </h3>
+
+                        <p
+                            id="win-rate"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
                 </div>
 
-            </div>
+            </section>
 
 
-            <!-- OPEN OPPORTUNITY COUNT -->
+            <!-- ================================= -->
+            <!-- OPEN OPPORTUNITIES                -->
+            <!-- ================================= -->
 
-            <div>
-                <h4>Open Opportunities</h4>
+            <section
+                class="kpi-section"
+                style="margin-top: 36px;"
+            >
 
-                <p id="open-opportunity-count">
-                    Loading...
-                </p>
-            </div>
-
-
-            <!-- OPEN PIPELINE -->
-
-            <div>
-                <h4>Open Pipeline</h4>
-
-                <p id="open-pipeline">
-                    Loading...
-                </p>
-            </div>
+                <h2 class="section-title">
+                    Open Opportunities
+                </h2>
 
 
-            <!-- WEIGHTED REVENUE -->
+                <!-- OPEN FILTERS -->
 
-            <div>
-                <h4>Weighted Revenue</h4>
+                <div class="filter-panel">
 
-                <p id="weighted-revenue">
-                    Loading...
-                </p>
-            </div>
+                    <div class="filter-grid">
+
+                        <div class="filter-group">
+
+                            <label for="open-year-filter">
+                                Expected Close Year
+                            </label>
+
+                            <select id="open-year-filter">
+
+                                <option value="all">
+                                    All Years
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="filter-group">
+
+                            <label for="open-quarter-filter">
+                                Expected Close Quarter
+                            </label>
+
+                            <select id="open-quarter-filter">
+
+                                <option value="all">
+                                    All Quarters
+                                </option>
+
+                                <option value="Q1">Q1</option>
+                                <option value="Q2">Q2</option>
+                                <option value="Q3">Q3</option>
+                                <option value="Q4">Q4</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OPEN KPI CARDS -->
+
+                <div class="kpi-grid">
+
+                    <!-- OPEN OPPORTUNITY COUNT -->
+
+                    <article class="kpi-card">
+
+                        <h3>
+                            Open Opportunities
+                        </h3>
+
+                        <p
+                            id="open-opportunity-count"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
+
+                    <!-- OPEN PIPELINE -->
+
+                    <article class="kpi-card">
+
+                        <h3>
+                            Open Pipeline
+                        </h3>
+
+                        <p
+                            id="open-pipeline"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
+
+                    <!-- WEIGHTED REVENUE -->
+
+                    <article class="kpi-card">
+
+                        <h3>
+                            Weighted Revenue
+                        </h3>
+
+                        <p
+                            id="weighted-revenue"
+                            class="kpi-value"
+                        >
+                            Loading...
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
 
         </section>
 
     </main>
 
 
-    <!-- =============================== -->
-    <!-- DASHBOARD JAVASCRIPT            -->
-    <!-- =============================== -->
+    <!-- ================================= -->
+    <!-- DASHBOARD JAVASCRIPT              -->
+    <!-- ================================= -->
 
     <script src="script.js"></script>
 
