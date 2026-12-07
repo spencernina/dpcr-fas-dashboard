@@ -12,141 +12,217 @@
 
 <body>
 
-    <h1>dPCR Field Applications</h1>
-
-    <h2>Performance & Impact Dashboard</h2>
-
-    <p>Enable Customers | Create Opportunities | Drive Growth</p>
-
-
     <!-- =============================== -->
-    <!-- SHARED FILTERS                  -->
+    <!-- LOGIN SCREEN                    -->
     <!-- =============================== -->
 
-    <div class="dashboard-filters">
+    <div id="login-screen">
 
-        <div>
-            <label for="opportunity-type-filter">
-                Opportunity Type
-            </label>
+        <h1>dPCR Field Applications</h1>
 
-            <select id="opportunity-type-filter">
-                <option value="all">All Opportunities</option>
-                <option value="instrument">Instrument</option>
-                <option value="consumable">Consumable</option>
-            </select>
-        </div>
+        <h2>Performance & Impact Dashboard</h2>
+
+        <p>This dashboard requires a password.</p>
+
+        <form id="login-form">
+
+            <div>
+                <label for="dashboard-password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="dashboard-password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Sign In
+            </button>
+
+        </form>
+
+        <p
+            id="login-error"
+            role="alert"
+            hidden
+        >
+            Incorrect password.
+        </p>
 
     </div>
 
 
     <!-- =============================== -->
-    <!-- COMMERCIAL IMPACT               -->
+    <!-- DASHBOARD                       -->
     <!-- =============================== -->
 
-    <h2>Commercial Impact</h2>
+    <main id="dashboard-content" hidden>
+
+        <h1>dPCR Field Applications</h1>
+
+        <h2>Performance & Impact Dashboard</h2>
+
+        <p>
+            Enable Customers | Create Opportunities | Drive Growth
+        </p>
 
 
-    <!-- =============================== -->
-    <!-- CLOSED OPPORTUNITIES            -->
-    <!-- =============================== -->
-
-    <section class="kpi-section">
-
-        <h3>Closed Opportunities</h3>
+        <!-- SHARED FILTER -->
 
         <div class="dashboard-filters">
 
             <div>
-                <label for="closed-year-filter">
-                    Close Year
+                <label for="opportunity-type-filter">
+                    Opportunity Type
                 </label>
 
-                <select id="closed-year-filter">
-                    <option value="all">All Years</option>
+                <select id="opportunity-type-filter">
+                    <option value="all">
+                        All Opportunities
+                    </option>
+
+                    <option value="instrument">
+                        Instrument
+                    </option>
+
+                    <option value="consumable">
+                        Consumable
+                    </option>
                 </select>
             </div>
+
+        </div>
+
+
+        <!-- COMMERCIAL IMPACT -->
+
+        <h2>Commercial Impact</h2>
+
+
+        <!-- CLOSED OPPORTUNITIES -->
+
+        <section class="kpi-section">
+
+            <h3>Closed Opportunities</h3>
+
+            <div class="dashboard-filters">
+
+                <div>
+                    <label for="closed-year-filter">
+                        Close Year
+                    </label>
+
+                    <select id="closed-year-filter">
+                        <option value="all">
+                            All Years
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="closed-quarter-filter">
+                        Close Quarter
+                    </label>
+
+                    <select id="closed-quarter-filter">
+                        <option value="all">
+                            All Quarters
+                        </option>
+
+                        <option value="Q1">Q1</option>
+                        <option value="Q2">Q2</option>
+                        <option value="Q3">Q3</option>
+                        <option value="Q4">Q4</option>
+                    </select>
+                </div>
+
+            </div>
+
 
             <div>
-                <label for="closed-quarter-filter">
-                    Close Quarter
-                </label>
+                <h4>Enabled Revenue</h4>
 
-                <select id="closed-quarter-filter">
-                    <option value="all">All Quarters</option>
-                    <option value="Q1">Q1</option>
-                    <option value="Q2">Q2</option>
-                    <option value="Q3">Q3</option>
-                    <option value="Q4">Q4</option>
-                </select>
+                <p id="enabled-revenue">
+                    Loading...
+                </p>
             </div>
 
-        </div>
-
-
-        <div>
-            <h4>Enabled Revenue</h4>
-            <p id="enabled-revenue">Loading...</p>
-        </div>
-
-
-        <div>
-            <h4>WIN%</h4>
-            <p id="win-rate">Loading...</p>
-        </div>
-
-    </section>
-
-
-    <!-- =============================== -->
-    <!-- OPEN OPPORTUNITIES              -->
-    <!-- =============================== -->
-
-    <section class="kpi-section">
-
-        <h3>Open Opportunities</h3>
-
-        <div class="dashboard-filters">
 
             <div>
-                <label for="open-year-filter">
-                    Expected Close Year
-                </label>
+                <h4>WIN%</h4>
 
-                <select id="open-year-filter">
-                    <option value="all">All Years</option>
-                </select>
+                <p id="win-rate">
+                    Loading...
+                </p>
             </div>
+
+        </section>
+
+
+        <!-- OPEN OPPORTUNITIES -->
+
+        <section class="kpi-section">
+
+            <h3>Open Opportunities</h3>
+
+            <div class="dashboard-filters">
+
+                <div>
+                    <label for="open-year-filter">
+                        Expected Close Year
+                    </label>
+
+                    <select id="open-year-filter">
+                        <option value="all">
+                            All Years
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="open-quarter-filter">
+                        Expected Close Quarter
+                    </label>
+
+                    <select id="open-quarter-filter">
+                        <option value="all">
+                            All Quarters
+                        </option>
+
+                        <option value="Q1">Q1</option>
+                        <option value="Q2">Q2</option>
+                        <option value="Q3">Q3</option>
+                        <option value="Q4">Q4</option>
+                    </select>
+                </div>
+
+            </div>
+
 
             <div>
-                <label for="open-quarter-filter">
-                    Expected Close Quarter
-                </label>
+                <h4>Open Pipeline</h4>
 
-                <select id="open-quarter-filter">
-                    <option value="all">All Quarters</option>
-                    <option value="Q1">Q1</option>
-                    <option value="Q2">Q2</option>
-                    <option value="Q3">Q3</option>
-                    <option value="Q4">Q4</option>
-                </select>
+                <p id="open-pipeline">
+                    Loading...
+                </p>
             </div>
 
-        </div>
 
+            <div>
+                <h4>Weighted Revenue</h4>
 
-        <div>
-            <h4>Open Pipeline</h4>
-            <p id="open-pipeline">Loading...</p>
-        </div>
+                <p id="weighted-revenue">
+                    Loading...
+                </p>
+            </div>
 
+        </section>
 
-        <div>
-            <h4>Weighted Revenue</h4>
-            <p id="weighted-revenue">Loading...</p>
-        </div>
-
-    </section>
+    </main>
 
 
     <script src="script.js"></script>
